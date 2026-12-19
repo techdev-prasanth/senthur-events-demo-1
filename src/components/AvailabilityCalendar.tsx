@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DayAvailabilitySummary } from '../types';
+import { useLanguage } from '../i18n';
 
 interface AvailabilityCalendarProps {
   monthKey: string; // YYYY-MM
@@ -18,10 +19,10 @@ function shiftMonth(monthKey: string, delta: number): string {
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-function formatMonthLabel(monthKey: string): string {
+function formatMonthLabel(monthKey: string, language: 'en' | 'ta'): string {
   const [y, m] = monthKey.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, 1));
-  return dt.toLocaleDateString('en-IN', {
+  return dt.toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
@@ -72,6 +73,7 @@ export function AvailabilityCalendar({
   onChangeMonth,
   onSelectDate,
 }: AvailabilityCalendarProps) {
+  const { language, t } = useLanguage();
   const [year, monthNum] = monthKey.split('-').map(Number);
   const firstWeekday = new Date(Date.UTC(year, monthNum - 1, 1)).getUTCDay();
 
@@ -81,20 +83,20 @@ export function AvailabilityCalendar({
         <button
           type="button"
           onClick={() => onChangeMonth(shiftMonth(monthKey, -1))}
-          aria-label="Previous month"
+          aria-label={t('Previous month')}
           className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#244C3A]/20 text-[#244C3A] transition-colors hover:bg-[#EDF5EE]"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
 
         <h2 className="font-display text-2xl font-semibold text-[#244C3A] sm:text-3xl">
-          {formatMonthLabel(monthKey)}
+          {formatMonthLabel(monthKey, language)}
         </h2>
 
         <button
           type="button"
           onClick={() => onChangeMonth(shiftMonth(monthKey, 1))}
-          aria-label="Next month"
+          aria-label={t('Next month')}
           className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#244C3A]/20 text-[#244C3A] transition-colors hover:bg-[#EDF5EE]"
         >
           <ChevronRight className="h-5 w-5" />
@@ -108,7 +110,7 @@ export function AvailabilityCalendar({
             key={day}
             className="py-1 text-[11px] font-medium tracking-[0.12em] uppercase text-[#6F9674]"
           >
-            {day}
+            {t(day)}
           </div>
         ))}
       </div>
@@ -119,7 +121,11 @@ export function AvailabilityCalendar({
           loading ? 'opacity-60 transition-opacity' : ''
         }`}
         role="grid"
-        aria-label={`Availability calendar for ${formatMonthLabel(monthKey)}`}
+        aria-label={
+          language === 'ta'
+            ? `${formatMonthLabel(monthKey, language)} மாதத்திற்கான கிடைக்கும் தேதி நாட்காட்டி`
+            : `${t('Availability calendar')} for ${formatMonthLabel(monthKey, language)}`
+        }
       >
         {Array.from({ length: firstWeekday }).map((_, i) => (
           <div key={`empty-${i}`} aria-hidden="true" />
@@ -136,7 +142,7 @@ export function AvailabilityCalendar({
               type="button"
               onClick={() => onSelectDate(day.date)}
               aria-pressed={isSelected}
-              aria-label={`${day.date}: ${meta.label}`}
+              aria-label={`${day.date}: ${t(meta.label)}`}
               className={`flex min-h-[54px] flex-col items-center justify-center rounded-md border p-1 transition-all duration-150 sm:min-h-[68px] sm:p-2 ${meta.cellClass} ${
                 isSelected ? 'ring-2 ring-[#244C3A] ring-offset-2 ring-offset-[#FFFDF5]' : ''
               }`}
@@ -145,7 +151,7 @@ export function AvailabilityCalendar({
                 {dayNum}
               </span>
               <span className="mt-0.5 hidden text-[10px] font-medium tracking-wide sm:block">
-                {meta.label}
+                {t(meta.label)}
               </span>
             </button>
           );
@@ -156,23 +162,23 @@ export function AvailabilityCalendar({
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#244C3A]/10 pt-4 text-xs text-[#49382C]">
         <span className="inline-flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-sm border border-[#244C3A]/20 bg-[#EDF5EE]" />
-          Available
+          {t('Available')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-sm border border-[#C5A46D] bg-[#FFFDF5]" />
-          Partial
+          {t('Partial')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-sm border border-[#C5A46D] bg-[#E8DDC8]" />
-          Pending
+          {t('Pending')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-sm border border-[#244C3A] bg-[#244C3A]" />
-          Booked
+          {t('Booked')}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="h-3.5 w-3.5 rounded-sm border border-[#49382C]/15 bg-[#49382C]/10" />
-          Unavailable
+          {t('Unavailable')}
         </span>
       </div>
     </div>

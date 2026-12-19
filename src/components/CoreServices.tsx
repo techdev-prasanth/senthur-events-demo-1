@@ -4,6 +4,8 @@ import { MEDIA_ASSETS } from '../data/media';
 import type { EventType } from '../types';
 import { ResilientImage } from './ResilientImage';
 import { SectionHeading } from './SectionHeading';
+import { useLanguage } from '../i18n';
+import { WeddingSceneOverlay } from './WeddingSceneOverlay';
 
 interface CoreServicesProps {
   onSelectService: (eventType: EventType) => void;
@@ -14,9 +16,12 @@ export function CoreServices({
   onSelectService,
   onExploreDecoration,
 }: CoreServicesProps) {
+  const { t } = useLanguage();
+
   return (
-    <section className="bg-[#FFFDF5] py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section className="relative isolate bg-[#FFFDF5] py-20 lg:py-28">
+      <WeddingSceneOverlay scene="services" />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="What We Do"
           title="From Wedding Plans to Grand Celebrations."
@@ -46,11 +51,10 @@ export function CoreServices({
                   01 · Primary Specialisation
                 </p>
                 <h3 className="font-display mt-2 text-3xl font-semibold text-[#244C3A] sm:text-4xl">
-                  Wedding Management
+                  {t('Wedding Management')}
                 </h3>
                 <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-[#49382C]/85">
-                  Complete wedding coordination, traditional mandap styling, stage decoration,
-                  venue preparation, and calm on-day event execution.
+                  {t('Complete wedding coordination, traditional mandap styling, stage decoration, venue preparation, and calm on-day event execution.')}
                 </p>
               </div>
               <div className="pt-2">
@@ -59,7 +63,7 @@ export function CoreServices({
                   onClick={() => onSelectService('Wedding')}
                   className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#244C3A] px-5 py-2.5 text-sm font-medium text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
                 >
-                  Plan Your Wedding
+                  {t('Plan Your Wedding')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -86,14 +90,13 @@ export function CoreServices({
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                   <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#6F9674]">
-                    02 · Commercial Launches
+                    {t('02 · Commercial Launches')}
                   </p>
                   <h3 className="font-display mt-1.5 text-2xl font-semibold text-[#244C3A]">
-                    Shop Opening &amp; Grand Launches
+                    {t('Shop Opening & Grand Launches')}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#49382C]/85">
-                    Professional store opening decoration, showroom launches, inauguration
-                    arrangements, ribbon-cutting setups, and grand opening experiences.
+                    {t('Professional store opening decoration, showroom launches, inauguration arrangements, ribbon-cutting setups, and grand opening experiences.')}
                   </p>
                 </div>
                 <button
@@ -101,7 +104,7 @@ export function CoreServices({
                   onClick={() => onSelectService('Shop Opening')}
                   className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
-                  Plan Your Launch
+                  {t('Plan Your Launch')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -125,14 +128,13 @@ export function CoreServices({
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                   <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#6F9674]">
-                    03 · Venue Styling
+                    {t('03 · Venue Styling')}
                   </p>
                   <h3 className="font-display mt-1.5 text-2xl font-semibold text-[#244C3A]">
-                    Event Decoration
+                    {t('Event Decoration')}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#49382C]/85">
-                    Wedding stages, floral arrangements, entrance decoration, reception
-                    styling, traditional functions, and custom event setups.
+                    {t('Wedding stages, floral arrangements, entrance decoration, reception styling, traditional functions, and custom event setups.')}
                   </p>
                 </div>
                 <button
@@ -140,7 +142,7 @@ export function CoreServices({
                   onClick={onExploreDecoration}
                   className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
-                  Explore Decoration
+                  {t('Explore Decoration')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>

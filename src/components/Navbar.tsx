@@ -4,6 +4,7 @@ import { Menu, MessageCircle, X } from 'lucide-react';
 import type { PageRoute } from '../types';
 import { BUSINESS, buildWhatsAppLink } from '../data/business';
 import { ThaaliEmblem } from './TamilMotifs';
+import { useLanguage } from '../i18n';
 
 interface NavbarProps {
   currentRoute: PageRoute;
@@ -21,6 +22,7 @@ const NAV_LINKS: Array<{ label: string; route: PageRoute; sectionId?: string }> 
 export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { language, setLanguage, t } = useLanguage();
 
   const isHeroOverlay = currentRoute === 'home' && !scrolled;
 
@@ -62,7 +64,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
             type="button"
             onClick={() => handleLinkClick('home')}
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:rounded"
-            aria-label="Senthur Events Home"
+            aria-label={`${BUSINESS.name} ${t('Home')}`}
           >
             <ThaaliEmblem
               className="h-6 w-9 shrink-0"
@@ -77,7 +79,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
           {/* Zone 2: Clean single-line navigation links */}
           <nav
             className="hidden items-center gap-7 lg:flex"
-            aria-label="Primary Navigation"
+            aria-label={t('Primary Navigation')}
           >
             {NAV_LINKS.map((item) => {
               const active =
@@ -93,7 +95,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                       : 'text-[#244C3A]/80 hover:text-[#244C3A]'
                   }`}
                 >
-                  {item.label}
+                  {t(item.label)}
                   <span
                     className={`absolute inset-x-0 -bottom-0.5 h-px origin-left transition-transform duration-200 ${
                       isHeroOverlay ? 'bg-[#E8DDC8]' : 'bg-[#244C3A]'
@@ -108,6 +110,19 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
           <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
+              onClick={() => setLanguage(language === 'en' ? 'ta' : 'en')}
+              aria-label={language === 'en' ? 'தமிழுக்கு மாற்றவும்' : 'Switch to English'}
+              aria-pressed={language === 'ta'}
+              className={`rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+                isHeroOverlay
+                  ? 'border-[#FFFDF5]/35 text-[#FFFDF5] hover:bg-[#FFFDF5]/10'
+                  : 'border-[#244C3A]/20 text-[#244C3A] hover:bg-[#EDF5EE]'
+              }`}
+            >
+              {language === 'en' ? 'தமிழ்' : 'English'}
+            </button>
+            <button
+              type="button"
               onClick={() => handleLinkClick('booking')}
               className={`hidden whitespace-nowrap shrink-0 rounded-md px-5 py-2.5 text-sm font-medium transition-colors duration-200 lg:inline-flex ${
                 isHeroOverlay
@@ -115,13 +130,13 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                   : 'bg-[#244C3A] text-[#FFFDF5] hover:bg-[#1A382A]'
               }`}
             >
-              Check Availability
+              {t('Check Availability')}
             </button>
 
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
+              aria-label={t('Open menu')}
               className={`inline-flex h-11 w-11 items-center justify-center rounded-md transition-colors lg:hidden ${
                 isHeroOverlay
                   ? 'text-[#FFFDF5] hover:bg-[#FFFDF5]/15'
@@ -152,7 +167,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
               className="ml-auto flex h-full w-full max-w-xs flex-col bg-[#FFFDF5] p-6 text-[#244C3A] shadow-2xl"
-              aria-label="Mobile Navigation"
+              aria-label={t('Mobile Navigation')}
             >
               <div className="flex items-center justify-between border-b border-[#244C3A]/10 pb-5">
                 <span className="flex items-center gap-2">
@@ -162,7 +177,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  aria-label="Close menu"
+                  aria-label={t('Close menu')}
                   className="inline-flex h-11 w-11 items-center justify-center rounded-md text-[#244C3A] hover:bg-[#C8E6C9]/50"
                 >
                   <X className="h-5 w-5" />
@@ -184,7 +199,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                           : 'text-[#49382C] hover:bg-[#EDF5EE]/70'
                       }`}
                     >
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   );
                 })}
@@ -193,7 +208,7 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                   onClick={() => handleLinkClick('admin')}
                   className="mt-2 flex min-h-12 items-center rounded-md px-3 text-left text-sm font-medium text-[#6F9674] hover:bg-[#EDF5EE]/60"
                 >
-                  Staff Portal
+                  {t('Staff Portal')}
                 </button>
               </div>
 
@@ -203,18 +218,20 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                   onClick={() => handleLinkClick('booking')}
                   className="w-full rounded-md bg-[#244C3A] px-5 py-3.5 text-sm font-medium text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
                 >
-                  Check Availability
+                  {t('Check Availability')}
                 </button>
                 <a
                   href={buildWhatsAppLink(
-                    'Vanakkam Senthur Events, I would like to enquire about an upcoming celebration.'
+                    language === 'ta'
+                      ? 'வணக்கம் செந்தூர் ஈவென்ட்ஸ், வரவிருக்கும் கொண்டாட்டம் குறித்து விசாரிக்க விரும்புகிறேன்.'
+                      : 'Vanakkam Senthur Events, I would like to enquire about an upcoming celebration.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex w-full items-center justify-center gap-2 rounded-md border border-[#244C3A]/20 px-5 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#EDF5EE]"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  WhatsApp Enquiry
+                  {t('WhatsApp Enquiry')}
                 </a>
                 <p className="pt-1 text-center text-xs text-[#49382C]/70 tabular-nums">
                   {BUSINESS.phoneDisplay}

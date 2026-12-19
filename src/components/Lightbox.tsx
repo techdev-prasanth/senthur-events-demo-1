@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { GalleryItem } from '../data/media';
 import { ResilientImage } from './ResilientImage';
+import { useLanguage } from '../i18n';
 
 interface LightboxProps {
   items: GalleryItem[];
@@ -18,6 +19,7 @@ export function Lightbox({
   onChangeIndex,
 }: LightboxProps) {
   const activeItem = activeIndex !== null ? items[activeIndex] : null;
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -55,7 +57,7 @@ export function Lightbox({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close viewer"
+            aria-label={t('Close viewer')}
             className="absolute top-4 right-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#FFFDF5]/25 text-[#FFFDF5] transition-colors hover:bg-[#FFFDF5]/15 sm:top-6 sm:right-6"
           >
             <X className="h-5 w-5" />
@@ -69,7 +71,7 @@ export function Lightbox({
                   e.stopPropagation();
                   onChangeIndex((activeIndex - 1 + items.length) % items.length);
                 }}
-                aria-label="Previous image"
+                aria-label={t('Previous image')}
                 className="absolute left-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#FFFDF5]/25 bg-[#12261C]/60 text-[#FFFDF5] transition-colors hover:bg-[#FFFDF5]/20 sm:left-6"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -80,7 +82,7 @@ export function Lightbox({
                   e.stopPropagation();
                   onChangeIndex((activeIndex + 1) % items.length);
                 }}
-                aria-label="Next image"
+                aria-label={t('Next image')}
                 className="absolute right-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#FFFDF5]/25 bg-[#12261C]/60 text-[#FFFDF5] transition-colors hover:bg-[#FFFDF5]/20 sm:right-6"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -108,13 +110,15 @@ export function Lightbox({
 
             <div className="mt-4 w-full text-center text-[#FFFDF5]">
               <p className="text-xs tracking-[0.16em] uppercase text-[#C8E6C9]">
-                {activeItem.categories.join(' · ')}
-                {activeItem.isIllustrative ? ' · Illustrative Visual' : ' · Project Photo'}
+                {activeItem.categories.map((category) => t(category)).join(' · ')}
+                {activeItem.isIllustrative
+                  ? ` · ${t('Illustrative Visual')}`
+                  : ` · ${t('Project Photo')}`}
               </p>
               <h3 className="font-display mt-1 text-2xl font-semibold">
-                {activeItem.title}
+                {t(activeItem.title)}
               </h3>
-              <p className="mt-1 text-sm text-[#E8DDC8]/85">{activeItem.subtitle}</p>
+              <p className="mt-1 text-sm text-[#E8DDC8]/85">{t(activeItem.subtitle)}</p>
             </div>
           </motion.div>
         </motion.div>

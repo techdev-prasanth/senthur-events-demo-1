@@ -5,6 +5,8 @@ import { WEDDING_SERVICES } from '../data/media';
 import type { EventType } from '../types';
 import { ResilientImage } from './ResilientImage';
 import { SectionHeading } from './SectionHeading';
+import { useLanguage } from '../i18n';
+import { WeddingSceneOverlay } from './WeddingSceneOverlay';
 
 interface ServiceCarouselProps {
   onEnquire: (eventType: EventType) => void;
@@ -12,6 +14,7 @@ interface ServiceCarouselProps {
 
 export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const { t } = useLanguage();
 
   const scrollByAmount = (direction: 'prev' | 'next') => {
     const el = trackRef.current;
@@ -24,8 +27,9 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
   };
 
   return (
-    <section id="services" className="bg-woven-leaf py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="services" className="relative isolate bg-woven-leaf py-20 lg:py-28">
+      <WeddingSceneOverlay scene="offerings" />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading
             eyebrow="Your Wedding, Our Responsibility"
@@ -37,7 +41,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
             <button
               type="button"
               onClick={() => scrollByAmount('prev')}
-              aria-label="Previous services"
+              aria-label={t('Previous services')}
               className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] text-[#244C3A] transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5]"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -45,7 +49,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
             <button
               type="button"
               onClick={() => scrollByAmount('next')}
-              aria-label="Next services"
+              aria-label={t('Next services')}
               className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] text-[#244C3A] transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5]"
             >
               <ChevronRight className="h-5 w-5" />
@@ -84,10 +88,10 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
                     {String(idx + 1).padStart(2, '0')}
                   </p>
                   <h3 className="font-display mt-1.5 text-2xl font-semibold leading-snug text-[#244C3A]">
-                    {service.title}
+                    {t(service.title)}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-[#49382C]/85">
-                    {service.description}
+                    {t(service.description)}
                   </p>
                 </div>
                 <button
@@ -95,7 +99,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
                   onClick={() => onEnquire(service.eventType as EventType)}
                   className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
-                  Enquire About This
+                  {t('Enquire About This')}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>

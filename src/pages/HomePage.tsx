@@ -21,6 +21,11 @@ import { Lightbox } from '../components/Lightbox';
 import { InstagramReelsCarousel } from '../components/InstagramReelsCarousel';
 import { TamilEndCard } from '../components/TamilEndCard';
 import { ThaaliDivider } from '../components/TamilMotifs';
+import {
+  WeddingCelebrationOverlay,
+  WeddingSceneOverlay,
+} from '../components/WeddingSceneOverlay';
+import { useLanguage } from '../i18n';
 
 export interface BookingPrefill {
   eventType?: EventType;
@@ -75,6 +80,7 @@ export function HomePage({
   const [quickDate, setQuickDate] = useState('');
   const [quickVenue, setQuickVenue] = useState('');
   const [quickPhone, setQuickPhone] = useState('');
+  const { language, t } = useLanguage();
   const experienceRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress: experienceProgress } = useScroll({
@@ -110,6 +116,8 @@ export function HomePage({
 
   return (
     <main>
+      <WeddingCelebrationOverlay />
+
       {/* Section 2: Grand Hero Banner */}
       <HeroSection
         onCheckAvailability={() => onStartBooking()}
@@ -130,13 +138,13 @@ export function HomePage({
       <WeddingProcessTimeline onStartPlanning={() => onStartBooking({ eventType: 'Wedding' })} />
 
       {/* Section 6: Featured Gallery Preview */}
-      <section className="bg-[#EDF5EE]/75 py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="relative isolate bg-[#EDF5EE]/75 py-20 lg:py-28">
+        <WeddingSceneOverlay scene="gallery" />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
             <SectionHeading
               eyebrow="Our Creations"
               title="See the Celebrations Come to Life."
-              description="Preview traditional mandapams, entrance pandhals, thaamboolam details, and launch setups. Note: preview visuals shown here are illustrative references until client project photographs are added."
             />
 
             <button
@@ -144,7 +152,7 @@ export function HomePage({
               onClick={() => onNavigate('gallery')}
               className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-2.5 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5]"
             >
-              View All Work
+              {t('View All Work')}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -153,7 +161,7 @@ export function HomePage({
           <div
             className="no-scrollbar mt-8 flex items-center gap-2 overflow-x-auto pb-1"
             role="tablist"
-            aria-label="Featured gallery categories"
+            aria-label={t('Featured gallery categories')}
           >
             {FEATURED_FILTERS.map((cat) => {
               const active = galleryFilter === cat;
@@ -178,7 +186,7 @@ export function HomePage({
                       aria-hidden="true"
                     />
                   ) : null}
-                  <span className="relative z-10">{cat}</span>
+                  <span className="relative z-10">{t(cat)}</span>
                 </button>
               );
             })}
@@ -225,11 +233,11 @@ export function HomePage({
                   />
                   <div className="absolute inset-x-0 bottom-0 p-5 text-[#FFFDF5] sm:p-6">
                     <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#C8E6C9]">
-                      {item.categories[0]}
-                      {item.isIllustrative ? ' · Illustrative Visual' : ''}
+                      {t(item.categories[0])}
+                      {item.isIllustrative ? ` · ${t('Illustrative Visual')}` : ''}
                     </p>
                     <h3 className="font-display mt-1 text-2xl font-semibold leading-snug">
-                      {item.title}
+                      {t(item.title)}
                     </h3>
                   </div>
                 </motion.button>
@@ -242,7 +250,7 @@ export function HomePage({
       {/* Section 7: Featured Grand Wedding Experience Banner */}
       <section
         ref={experienceRef}
-        className="relative overflow-hidden bg-[#1A382A] py-28 text-[#FFFDF5] lg:py-36"
+        className="relative isolate overflow-hidden bg-[#1A382A] py-28 text-[#FFFDF5] lg:py-36"
       >
         <div className="absolute inset-0">
           <motion.div
@@ -260,6 +268,7 @@ export function HomePage({
             aria-hidden="true"
           />
         </div>
+        <WeddingSceneOverlay scene="reception" />
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <motion.div
@@ -276,14 +285,13 @@ export function HomePage({
               transition={{ duration: 0.8, delay: 0.12 }}
               className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8E6C9]"
             >
-              Made for Your Special Day
+              {t('Made for Your Special Day')}
             </motion.p>
             <h2 className="font-display mt-4 text-[clamp(2.35rem,4.4vw,4rem)] font-semibold leading-[1.06] text-[#FFFDF5]">
-              A Grand Celebration, Planned Around You.
+              {t('A Grand Celebration, Planned Around You.')}
             </h2>
             <p className="mt-5 max-w-xl text-base leading-[1.7] text-[#E8DDC8]">
-              Tell us your vision, your date, and your venue. Let’s discuss the arrangements
-              that will make your celebration feel like yours.
+              {t('Tell us your vision, your date, and your venue. Let’s discuss the arrangements that will make your celebration feel like yours.')}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button
@@ -291,7 +299,7 @@ export function HomePage({
                 onClick={() => onStartBooking({ eventType: 'Wedding' })}
                 className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#FFFDF5] px-6 py-3 text-sm font-semibold text-[#244C3A] transition-colors hover:bg-[#C8E6C9]"
               >
-                Check Date Availability
+                {t('Check Date Availability')}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -303,8 +311,9 @@ export function HomePage({
       <InstagramReelsCarousel />
 
       {/* Section 9: Why Choose Senthur Events */}
-      <section className="bg-[#EDF5EE]/65 py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="relative isolate bg-[#EDF5EE]/65 py-20 lg:py-28">
+        <WeddingSceneOverlay scene="kolam" />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <SectionHeading
             eyebrow="Tradition Meets Thoughtful Planning"
             title="Your Vision. Your Traditions. Your Celebration."
@@ -322,10 +331,10 @@ export function HomePage({
                 >
                   <Icon className="h-6 w-6 text-[#244C3A]" strokeWidth={1.6} />
                   <h3 className="font-display mt-4 text-2xl font-semibold text-[#244C3A]">
-                    {item.title}
+                    {t(item.title)}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-[#49382C]/85">
-                    {item.description}
+                    {t(item.description)}
                   </p>
                 </div>
               );
@@ -335,8 +344,9 @@ export function HomePage({
       </section>
 
       {/* Section 10: Availability & Booking CTA */}
-      <section className="bg-[#244C3A] py-20 text-[#FFFDF5] lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="relative isolate bg-[#244C3A] py-20 text-[#FFFDF5] lg:py-24">
+        <WeddingSceneOverlay scene="contact" />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <motion.div
               initial={{ opacity: 0, x: -24 }}
@@ -346,14 +356,13 @@ export function HomePage({
               className="lg:col-span-5"
             >
               <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#C8E6C9]">
-                Live Slot Availability
+                {t('Live Slot Availability')}
               </p>
               <h2 className="font-display mt-3 text-[clamp(2.2rem,3.8vw,3.4rem)] font-semibold leading-[1.08]">
-                Have a Date in Mind?
+                {t('Have a Date in Mind?')}
               </h2>
               <p className="mt-4 text-[15px] leading-[1.7] text-[#E8DDC8]">
-                Share your event date, venue, and phone number. Check real-time slot
-                availability and take the first step towards your celebration.
+                {t('Share your event date, venue, and phone number. Check real-time slot availability and take the first step towards your celebration.')}
               </p>
             </motion.div>
 
@@ -370,7 +379,7 @@ export function HomePage({
                   htmlFor="quick-date"
                   className="mb-1.5 block text-xs font-medium tracking-wide text-[#C8E6C9]"
                 >
-                  Event Date
+                  {t('Event Date')}
                 </label>
                 <input
                   id="quick-date"
@@ -386,12 +395,12 @@ export function HomePage({
                   htmlFor="quick-venue"
                   className="mb-1.5 block text-xs font-medium tracking-wide text-[#C8E6C9]"
                 >
-                  Venue / Location
+                  {t('Venue / Location')}
                 </label>
                 <input
                   id="quick-venue"
                   type="text"
-                  placeholder="E.g. Erode"
+                  placeholder={t('E.g. Erode')}
                   value={quickVenue}
                   onChange={(e) => setQuickVenue(e.target.value)}
                   className="min-h-11 w-full rounded-md border border-[#E8DDC8]/25 bg-[#FFFDF5] px-3 text-sm text-[#244C3A] placeholder:text-[#49382C]/45 focus-visible:outline-[#C5A46D]"
@@ -403,7 +412,7 @@ export function HomePage({
                   htmlFor="quick-phone"
                   className="mb-1.5 block text-xs font-medium tracking-wide text-[#C8E6C9]"
                 >
-                  Phone Number
+                  {t('Phone Number')}
                 </label>
                 <input
                   id="quick-phone"
@@ -420,21 +429,23 @@ export function HomePage({
                   type="submit"
                   className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#FFFDF5] px-6 py-3 text-sm font-semibold text-[#244C3A] transition-colors hover:bg-[#C8E6C9]"
                 >
-                  Check Available Slots
+                  {t('Check Available Slots')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <a
                   href={buildWhatsAppLink(
-                    `Vanakkam ${BUSINESS.name}, I would like to check availability${
-                      quickDate ? ` for ${quickDate}` : ''
-                    }${quickVenue ? ` at ${quickVenue}` : ''}.`
+                    language === 'ta'
+                      ? `வணக்கம் ${BUSINESS.name}, ${quickDate ? `${quickDate} தேதிக்கு ` : ''}${quickVenue ? `${quickVenue} இடத்தில் ` : ''}கிடைக்கும் நேரங்களைத் தெரிவிக்கவும்.`
+                      : `Vanakkam ${BUSINESS.name}, I would like to check availability${
+                          quickDate ? ` for ${quickDate}` : ''
+                        }${quickVenue ? ` at ${quickVenue}` : ''}.`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center gap-2 text-sm font-medium text-[#C8E6C9] underline decoration-[#C5A46D] underline-offset-4 hover:text-[#FFFDF5]"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  Enquire on WhatsApp
+                  {t('Enquire on WhatsApp')}
                 </a>
               </div>
             </motion.form>

@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useLanguage } from '../i18n';
 
 interface SectionHeadingProps {
   eyebrow: string;
@@ -18,6 +19,7 @@ export function SectionHeading({
   className = '',
 }: SectionHeadingProps) {
   const isCenter = align === 'center';
+  const { t } = useLanguage();
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
@@ -31,14 +33,14 @@ export function SectionHeading({
           light ? 'text-[#C8E6C9]' : 'text-[#6F9674]'
         }`}
       >
-        {eyebrow}
+        {t(eyebrow)}
       </p>
       <h2
         className={`font-display mt-3 text-[clamp(2.1rem,3.6vw,3.35rem)] font-semibold leading-[1.08] tracking-[-0.015em] ${
           light ? 'text-[#FFFDF5]' : 'text-[#244C3A]'
         }`}
       >
-        {title}
+        {t(title)}
       </h2>
       {description ? (
         <p
@@ -46,7 +48,7 @@ export function SectionHeading({
             light ? 'text-[#E8DDC8]' : 'text-[#49382C]/85'
           } ${isCenter ? 'mx-auto max-w-xl' : 'max-w-xl'}`}
         >
-          {description}
+          {description ? t(description) : null}
         </p>
       ) : null}
     </motion.div>

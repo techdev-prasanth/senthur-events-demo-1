@@ -7,6 +7,8 @@ import { ResilientImage } from '../components/ResilientImage';
 import { SectionHeading } from '../components/SectionHeading';
 import { ThaaliDivider } from '../components/TamilMotifs';
 import { TamilEndCard } from '../components/TamilEndCard';
+import { WeddingSceneOverlay } from '../components/WeddingSceneOverlay';
+import { useLanguage } from '../i18n';
 
 interface AboutPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -14,24 +16,25 @@ interface AboutPageProps {
 }
 
 export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
+  const { language, t } = useLanguage();
+
   return (
     <main className="pt-20">
       {/* 1. Brand Introduction Hero */}
-      <section className="bg-woven-leaf py-20 lg:py-28">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12">
+      <section className="relative isolate bg-woven-leaf py-20 lg:py-28">
+        <WeddingSceneOverlay scene="about" />
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#6F9674]">
-              The Story Behind the Celebrations
+              {t('The Story Behind the Celebrations')}
             </p>
             <h1 className="font-display mt-4 text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[1.06] text-[#244C3A]">
-              Bringing Your Special Moments Together.
+              {t('Bringing Your Special Moments Together.')}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-[1.75] text-[#49382C]/90">
-              Based in Erode, Tamil Nadu, {BUSINESS.name} focuses on traditional wedding
-              management, shop opening and grand launch setups, and natural event decoration.
-              Our guiding principle is simple:{' '}
+              {t('Based in Erode, Tamil Nadu, Senthur Events focuses on traditional wedding management, shop opening and grand launch setups, and natural event decoration. Our guiding principle is simple:')}{' '}
               <span className="font-serif-support italic text-[#244C3A]">
-                “{BUSINESS.tagline}”
+                “{language === 'ta' ? BUSINESS.tamilTagline : BUSINESS.tagline}”
               </span>
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
@@ -40,7 +43,7 @@ export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
                 onClick={() => onStartBooking('Wedding')}
                 className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
               >
-                Check Date Availability
+                {t('Check Date Availability')}
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
@@ -48,7 +51,7 @@ export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
                 onClick={() => onNavigate('contact')}
                 className="inline-flex min-h-12 items-center rounded-md border border-[#244C3A]/25 px-6 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#FFFDF5]"
               >
-                Contact Our Team
+                {t('Contact Our Team')}
               </button>
             </div>
           </div>
@@ -86,32 +89,25 @@ export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
             <div className="space-y-10 lg:col-span-7 lg:pl-6">
               <div>
                 <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#6F9674]">
-                  Wedding-Focused Approach
+                  {t('Wedding-Focused Approach')}
                 </p>
                 <h2 className="font-display mt-3 text-3xl font-semibold text-[#244C3A] sm:text-4xl">
-                  Built Around Tamil Wedding Traditions
+                  {t('Built Around Tamil Wedding Traditions')}
                 </h2>
                 <p className="mt-4 text-[15px] leading-[1.75] text-[#49382C]/85">
-                  A Tamil wedding carries deep family meaning — from welcoming guests under a
-                  woven pandhal flanked by vaazhai maram, to arranging fresh jasmine garlands,
-                  mango-leaf thoranam, thaamboolam trays, and brass kuthu vilakku lamps before
-                  muhurtham. We structure every discussion around keeping those details calm,
-                  timely, and culturally respectful.
+                  {t('A Tamil wedding carries deep family meaning — from welcoming guests under a woven pandhal flanked by vaazhai maram, to arranging fresh jasmine garlands, mango-leaf thoranam, thaamboolam trays, and brass kuthu vilakku lamps before muhurtham. We structure every discussion around keeping those details calm, timely, and culturally respectful.')}
                 </p>
               </div>
 
               <div className="border-t border-[#244C3A]/12 pt-8">
                 <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#6F9674]">
-                  End-to-End Coordination
+                  {t('End-to-End Coordination')}
                 </p>
                 <h2 className="font-display mt-3 text-3xl font-semibold text-[#244C3A] sm:text-4xl">
-                  From First Conversation to Event Day
+                  {t('From First Conversation to Event Day')}
                 </h2>
                 <p className="mt-4 text-[15px] leading-[1.75] text-[#49382C]/85">
-                  Start by sharing your preferred date, venue, and event requirements. Together
-                  we review the decoration scope, confirm open slots, and align on the agreed
-                  arrangements before preparation begins. You celebrate with your guests while
-                  the team handles the responsibilities confirmed for your function.
+                  {t('Start by sharing your preferred date, venue, and event requirements. Together we review the decoration scope, confirm open slots, and align on the agreed arrangements before preparation begins. You celebrate with your guests while the team handles the responsibilities confirmed for your function.')}
                 </p>
               </div>
             </div>
@@ -128,30 +124,25 @@ export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
             <div className="order-2 space-y-10 lg:order-1 lg:col-span-6">
               <div>
                 <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#6F9674]">
-                  Decoration Philosophy
+                  {t('Decoration Philosophy')}
                 </p>
                 <h2 className="font-display mt-3 text-3xl font-semibold text-[#244C3A] sm:text-4xl">
-                  Natural Materials, Handcrafted Warmth
+                  {t('Natural Materials, Handcrafted Warmth')}
                 </h2>
                 <p className="mt-4 text-[15px] leading-[1.75] text-[#49382C]/85">
-                  We favour natural greenery, fresh banana and coconut leaves, ivory drapery,
-                  restrained antique-gold accents, and real flowers over artificial colours or
-                  cluttered backdrops. The result feels serene, welcoming, and timeless in both
-                  person and photographs.
+                  {t('We favour natural greenery, fresh banana and coconut leaves, ivory drapery, restrained antique-gold accents, and real flowers over artificial colours or cluttered backdrops. The result feels serene, welcoming, and timeless in both person and photographs.')}
                 </p>
               </div>
 
               <div className="border-t border-[#244C3A]/12 pt-8">
                 <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#6F9674]">
-                  Traditional &amp; Contemporary Balance
+                  {t('Traditional & Contemporary Balance')}
                 </p>
                 <h2 className="font-display mt-3 text-3xl font-semibold text-[#244C3A] sm:text-4xl">
-                  Suited to Morning Muhurthams &amp; Evening Receptions
+                  {t('Suited to Morning Muhurthams & Evening Receptions')}
                 </h2>
                 <p className="mt-4 text-[15px] leading-[1.75] text-[#49382C]/85">
-                  Whether your ceremony takes place in a heritage mandapam, outdoor courtyard,
-                  or contemporary banquet hall, we adapt traditional motifs cleanly to the venue
-                  lighting and architecture.
+                  {t('Whether your ceremony takes place in a heritage mandapam, outdoor courtyard, or contemporary banquet hall, we adapt traditional motifs cleanly to the venue lighting and architecture.')}
                 </p>
               </div>
             </div>
@@ -202,7 +193,7 @@ export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
                   onClick={() => onStartBooking('Shop Opening')}
                   className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
                 >
-                  Plan Your Launch
+                  {t('Plan Your Launch')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
@@ -210,7 +201,7 @@ export function AboutPage({ onNavigate, onStartBooking }: AboutPageProps) {
                   onClick={() => onNavigate('contact')}
                   className="inline-flex min-h-12 items-center rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-6 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]/50"
                 >
-                  Get in Touch
+                  {t('Get in Touch')}
                 </button>
               </div>
             </div>

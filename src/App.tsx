@@ -11,6 +11,7 @@ import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { BookingPage } from './pages/BookingPage';
 import { AdminPage } from './pages/AdminPage';
+import { useLanguage } from './i18n';
 
 const ROUTE_PATHS: Record<PageRoute, string> = {
   home: '/',
@@ -41,6 +42,7 @@ function parseRouteFromLocation(): PageRoute {
 }
 
 export default function App() {
+  const { t } = useLanguage();
   const [route, setRoute] = useState<PageRoute>(() => parseRouteFromLocation());
   const [showIntro, setShowIntro] = useState<boolean>(() => {
     try {
@@ -55,8 +57,8 @@ export default function App() {
   const [bookingPrefill, setBookingPrefill] = useState<BookingPrefill | null>(null);
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[route];
-  }, [route]);
+    document.title = t(ROUTE_TITLES[route]);
+  }, [route, t]);
 
   useEffect(() => {
     const onPopState = () => {

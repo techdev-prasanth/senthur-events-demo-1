@@ -24,6 +24,7 @@ import type {
 import { AvailabilityCalendar } from '../components/AvailabilityCalendar';
 import { TamilEndCard } from '../components/TamilEndCard';
 import type { BookingPrefill } from './HomePage';
+import { useLanguage } from '../i18n';
 
 interface BookingPageProps {
   prefill?: BookingPrefill | null;
@@ -35,10 +36,10 @@ function getTodayIST(): string {
   return ist.toISOString().slice(0, 10);
 }
 
-function formatReadableDate(dateStr: string): string {
+function formatReadableDate(dateStr: string, language: 'en' | 'ta'): string {
   if (!dateStr) return '';
   const [y, m, d] = dateStr.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(language === 'ta' ? 'ta-IN' : 'en-IN', {
     weekday: 'short',
     day: 'numeric',
     month: 'long',
@@ -61,6 +62,7 @@ function slotStatusLabel(status: 'available' | 'pending' | 'booked' | 'unavailab
 }
 
 export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
+  const { language, t } = useLanguage();
   const today = getTodayIST();
   const initialDate =
     prefill?.eventDate && prefill.eventDate >= today ? prefill.eventDate : today;
@@ -264,15 +266,13 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
       <section className="bg-woven-leaf py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#6F9674]">
-            Availability &amp; Booking
+            {t('Availability & Booking')}
           </p>
           <h1 className="font-display mt-4 max-w-3xl text-[clamp(2.4rem,4.8vw,4.2rem)] font-semibold leading-[1.06] text-[#244C3A]">
-            Your Date. Your Celebration. Let’s Begin.
+            {t('Your Date. Your Celebration. Let’s Begin.')}
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-[1.7] text-[#49382C]/85">
-            Choose your event date, check available time slots directly from our live booking
-            server, and send your request. Slots are marked as booked only after staff review
-            and confirmation.
+            {t('Choose your event date, check available time slots directly from our live booking server, and send your request. Slots are marked as booked only after staff review and confirmation.')}
           </p>
         </div>
       </section>
@@ -289,18 +289,20 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
               >
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
                 <div>
-                  <p className="font-semibold">Live availability temporarily unreachable</p>
-                  <p className="mt-1">{monthError}</p>
+                  <p className="font-semibold">{t('Live availability temporarily unreachable')}</p>
+                  <p className="mt-1">{t(monthError)}</p>
                   <a
                     href={buildWhatsAppLink(
-                      `Vanakkam ${BUSINESS.name}, I would like to check availability for ${selectedDate}.`
+                      language === 'ta'
+                        ? `வணக்கம் ${BUSINESS.name}, ${selectedDate} தேதிக்கு நேரம் கிடைக்குமா?`
+                        : `Vanakkam ${BUSINESS.name}, I would like to check availability for ${selectedDate}.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex items-center gap-1.5 font-medium underline"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    Enquire directly on WhatsApp
+                    {t('Enquire directly on WhatsApp')}
                   </a>
                 </div>
               </div>
@@ -324,17 +326,17 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#6F9674]">
-                    Selected Date
+                    {t('Selected Date')}
                   </p>
                   <h2 className="font-display mt-1 text-2xl font-semibold text-[#244C3A]">
-                    {formatReadableDate(selectedDate)}
+                    {formatReadableDate(selectedDate, language)}
                   </h2>
                 </div>
                 {dateDetail ? (
                   <p className="text-xs font-medium text-[#49382C]/80">
                     {dateDetail.mode === 'exclusive'
-                      ? 'Exclusive single-booking day'
-                      : `Multi-slot mode · Capacity ${dateDetail.capacity}/slot`}
+                      ? t('Exclusive single-booking day')
+                      : `${t('Multi-slot mode')} · ${t('Capacity per time slot')}: ${dateDetail.capacity}`}
                   </p>
                 ) : null}
               </div>
@@ -348,7 +350,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 {dateLoading ? (
                   <p className="py-4 text-sm text-[#49382C]/70 sm:col-span-2">
-                    Checking slots for this date...
+                    {t('Checking slots for this date...')}
                   </p>
                 ) : dateDetail ? (
                   dateDetail.slots.map((slot) => {
@@ -375,19 +377,19 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                         }`}
                       >
                         <div className="flex w-full items-center justify-between gap-2">
-                          <span className="text-sm font-semibold">{slot.label}</span>
+                          <span className="text-sm font-semibold">                          {t(slot.label)}</span>
                           <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" />
                         </div>
-                        <span className="mt-1 text-xs opacity-80">{slot.timeRange}</span>
+                        <span className="mt-1 text-xs opacity-80">{t(slot.timeRange)}</span>
                         <span className={`mt-2 text-[11px] font-semibold uppercase tracking-wide ${labelMeta.className}`}>
-                          {isPicked ? 'Selected' : labelMeta.text}
+                        {isPicked ? t('Selected') : t(labelMeta.text)}
                         </span>
                       </button>
                     );
                   })
                 ) : (
                   <p className="py-4 text-sm text-[#49382C]/70 sm:col-span-2">
-                    Select a date from the calendar to view slot availability.
+                    {t('Select a date from the calendar to view slot availability.')}
                   </p>
                 )}
               </div>
@@ -396,10 +398,10 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
             {/* Track existing booking status */}
             <div className="rounded-lg border border-[#244C3A]/12 bg-[#FFFDF5] p-5 sm:p-6">
               <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
-                Check Existing Request Status
+                {t('Check Existing Request Status')}
               </h3>
               <p className="mt-1 text-xs text-[#49382C]/75">
-                Enter your booking reference code and matching 10-digit phone number.
+                {t('Enter your booking reference code and matching 10-digit phone number.')}
               </p>
               <form onSubmit={handleStatusLookup} className="mt-4 grid gap-3 sm:grid-cols-3">
                 <input
@@ -414,7 +416,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                   type="tel"
                   value={lookupPhone}
                   onChange={(e) => setLookupPhone(e.target.value)}
-                  placeholder="Phone number"
+                  placeholder={t('Phone number')}
                   className="min-h-11 rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A] tabular-nums"
                   required
                 />
@@ -424,13 +426,13 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#EDF5EE] px-4 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]"
                 >
                   <Search className="h-4 w-4" />
-                  {lookupLoading ? 'Checking...' : 'Check Status'}
+                  {t(lookupLoading ? 'Checking...' : 'Check Status')}
                 </button>
               </form>
 
               {lookupError ? (
                 <p role="alert" className="mt-3 text-xs text-red-700">
-                  {lookupError}
+                  {t(lookupError)}
                 </p>
               ) : null}
 
@@ -441,12 +443,12 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       {lookupResult.referenceCode}
                     </span>
                     <span className="font-semibold uppercase tracking-wider text-xs">
-                      Status: {lookupResult.status}
+                      {t('Status:')} {t(lookupResult.status)}
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs text-[#49382C]">
-                    {lookupResult.eventType} · {formatReadableDate(lookupResult.eventDate)} ·{' '}
-                    {lookupResult.timeSlotLabel}
+                    {t(lookupResult.eventType)} · {formatReadableDate(lookupResult.eventDate, language)} ·{' '}
+                    {t(lookupResult.timeSlotLabel)}
                   </p>
                 </div>
               ) : null}
@@ -456,11 +458,10 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
           {/* Right: Booking Request Form */}
           <div className="rounded-lg border border-[#244C3A]/12 bg-[#EDF5EE]/45 p-6 sm:p-8 lg:col-span-6">
             <h2 className="font-display text-3xl font-semibold text-[#244C3A]">
-              Request a Booking Slot
+              {t('Request a Booking Slot')}
             </h2>
             <p className="mt-1.5 text-sm text-[#49382C]/80">
-              Submitting records your request as <strong>pending</strong>. Our team will verify
-              your requirements with you before confirming the booking.
+              {t('Submitting records your request as pending. Our team will verify your requirements with you before confirming the booking.')}
             </p>
 
             {confirmation ? (
@@ -469,53 +470,55 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                   <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#244C3A]" />
                   <div>
                     <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
-                      Booking Request Pending
+                      {t('Booking Request Pending')}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#49382C]">
-                      {confirmation.message}
+                      {t(confirmation.message)}
                     </p>
                     <dl className="mt-4 space-y-1.5 border-y border-[#244C3A]/10 py-3 text-sm text-[#244C3A]">
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#49382C]/75">Reference Code</dt>
+                        <dt className="text-[#49382C]/75">{t('Reference Code')}</dt>
                         <dd className="font-semibold tabular-nums">
                           {confirmation.referenceCode}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#49382C]/75">Event</dt>
-                        <dd>{confirmation.eventType}</dd>
+                        <dt className="text-[#49382C]/75">{t('Event')}</dt>
+                        <dd>{t(confirmation.eventType)}</dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#49382C]/75">Date</dt>
-                        <dd>{formatReadableDate(confirmation.eventDate)}</dd>
+                        <dt className="text-[#49382C]/75">{t('Date')}</dt>
+                        <dd>{formatReadableDate(confirmation.eventDate, language)}</dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#49382C]/75">Slot</dt>
-                        <dd>{confirmation.timeSlotLabel}</dd>
+                        <dt className="text-[#49382C]/75">{t('Slot')}</dt>
+                        <dd>{t(confirmation.timeSlotLabel)}</dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#49382C]/75">Status</dt>
-                        <dd className="font-semibold text-[#7A5D2B]">Pending Approval</dd>
+                        <dt className="text-[#49382C]/75">{t('Status')}</dt>
+                        <dd className="font-semibold text-[#7A5D2B]">{t('Pending Approval')}</dd>
                       </div>
                     </dl>
                     <div className="mt-5 flex flex-wrap gap-3">
                       <a
                         href={buildWhatsAppLink(
-                          `Vanakkam ${BUSINESS.name}, I submitted booking request ${confirmation.referenceCode} for ${confirmation.eventType} on ${confirmation.eventDate} (${confirmation.timeSlotLabel}).`
+                          language === 'ta'
+                            ? `வணக்கம் ${BUSINESS.name}, ${confirmation.referenceCode} என்ற முன்பதிவு கோரிக்கையை ${confirmation.eventDate} அன்று ${t(confirmation.eventType)} நிகழ்ச்சிக்காக அனுப்பியுள்ளேன்.`
+                            : `Vanakkam ${BUSINESS.name}, I submitted booking request ${confirmation.referenceCode} for ${confirmation.eventType} on ${confirmation.eventDate} (${confirmation.timeSlotLabel}).`
                         )}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#244C3A] px-5 py-2.5 text-sm font-medium text-[#FFFDF5] hover:bg-[#1A382A]"
                       >
                         <MessageCircle className="h-4 w-4" />
-                        Share on WhatsApp
+                        {t('Share on WhatsApp')}
                       </a>
                       <button
                         type="button"
                         onClick={() => setConfirmation(null)}
                         className="inline-flex min-h-11 items-center rounded-md border border-[#244C3A]/20 px-5 py-2.5 text-sm font-medium text-[#244C3A] hover:bg-[#EDF5EE]"
                       >
-                        Submit Another Request
+                        {t('Submit Another Request')}
                       </button>
                     </div>
                   </div>
@@ -540,7 +543,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-name"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Full Name *
+                      {t('Full Name *')}
                     </label>
                     <input
                       id="book-name"
@@ -548,7 +551,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Your full name"
+                      placeholder={t('Your full name')}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     />
                   </div>
@@ -557,7 +560,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-phone"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Phone Number *
+                      {t('Phone Number *')}
                     </label>
                     <input
                       id="book-phone"
@@ -577,14 +580,14 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-email"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Email Address
+                      {t('Email Address')}
                     </label>
                     <input
                       id="book-email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={t('you@example.com')}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     />
                   </div>
@@ -593,7 +596,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-event-type"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Event Type *
+                      {t('Event Type *')}
                     </label>
                     <select
                       id="book-event-type"
@@ -601,9 +604,9 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       onChange={(e) => setEventType(e.target.value as EventType)}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     >
-                      {EVENT_TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
+                      {EVENT_TYPES.map((eventOption) => (
+                        <option key={eventOption} value={eventOption}>
+                          {t(eventOption)}
                         </option>
                       ))}
                     </select>
@@ -616,7 +619,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-date"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Preferred Event Date *
+                      {t('Preferred Event Date *')}
                     </label>
                     <input
                       id="book-date"
@@ -636,7 +639,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-alt-date"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Alternative Date (optional)
+                      {t('Alternative Date (optional)')}
                     </label>
                     <input
                       id="book-alt-date"
@@ -655,7 +658,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-venue"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Venue / Event Location *
+                      {t('Venue / Event Location *')}
                     </label>
                     <input
                       id="book-venue"
@@ -663,7 +666,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       required
                       value={venue}
                       onChange={(e) => setVenue(e.target.value)}
-                      placeholder="Mandapam name & area"
+                      placeholder={t('Mandapam name & area')}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     />
                   </div>
@@ -672,7 +675,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       htmlFor="book-guests"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Expected Guest Count *
+                      {t('Expected Guest Count *')}
                     </label>
                     <input
                       id="book-guests"
@@ -692,14 +695,14 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                     htmlFor="book-decor"
                     className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                   >
-                    Decoration Requirements
+                    {t('Decoration Requirements')}
                   </label>
                   <input
                     id="book-decor"
                     type="text"
                     value={decorationRequirements}
                     onChange={(e) => setDecorationRequirements(e.target.value)}
-                    placeholder="E.g. Traditional pandhal entrance, mandapam stage, jasmine garlands"
+                    placeholder={t('E.g. Traditional pandhal entrance, mandapam stage, jasmine garlands')}
                     className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                   />
                 </div>
@@ -709,30 +712,30 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                     htmlFor="book-message"
                     className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                   >
-                    Additional Message
+                    {t('Additional Message')}
                   </label>
                   <textarea
                     id="book-message"
                     rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Any timings, rituals, or special notes..."
+                    placeholder={t('Any timings, rituals, or special notes...')}
                     className="w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] p-3.5 text-sm text-[#244C3A]"
                   />
                 </div>
 
                 <div className="rounded-md bg-[#FFFDF5] px-4 py-3 text-xs text-[#49382C]">
-                  <strong>Selected slot:</strong>{' '}
+                  <strong>{t('Selected slot:')}</strong>{' '}
                   {timeSlot
                     ? `${
-                        dateDetail?.slots.find((s) => s.slotId === timeSlot)?.label || timeSlot
-                      } on ${formatReadableDate(selectedDate)}`
-                    : 'Please select an available time slot on the left.'}
+                        t(dateDetail?.slots.find((s) => s.slotId === timeSlot)?.label || timeSlot)
+                      } · ${formatReadableDate(selectedDate, language)}`
+                    : t('Please select an available time slot on the left.')}
                 </div>
 
                 {submitError ? (
                   <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
-                    {submitError}
+                    {t(submitError)}
                   </p>
                 ) : null}
 
@@ -743,18 +746,20 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                     className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A] disabled:opacity-55 sm:flex-none"
                   >
                     <Send className="h-4 w-4" />
-                    {submitting ? 'Submitting Request...' : 'Submit Booking Request'}
+                    {t(submitting ? 'Submitting Request...' : 'Submit Booking Request')}
                   </button>
                   <a
                     href={buildWhatsAppLink(
-                      `Vanakkam ${BUSINESS.name}, I would like to enquire about ${eventType} on ${selectedDate} at ${venue || 'Erode'}.`
+                      language === 'ta'
+                        ? `வணக்கம் ${BUSINESS.name}, ${venue || 'ஈரோடு'} இடத்தில் ${selectedDate} அன்று ${t(eventType)} நிகழ்ச்சி நடத்த விரும்புகிறேன்.`
+                        : `Vanakkam ${BUSINESS.name}, I would like to enquire about ${eventType} on ${selectedDate} at ${venue || 'Erode'}.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-12 items-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]/60"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    WhatsApp
+                    {t('WhatsApp')}
                   </a>
                 </div>
               </form>

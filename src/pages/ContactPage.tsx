@@ -12,12 +12,15 @@ import {
 import { BUSINESS, EVENT_TYPES, buildWhatsAppLink } from '../data/business';
 import { submitContactInquiry } from '../services/api';
 import { TamilEndCard } from '../components/TamilEndCard';
+import { WeddingSceneOverlay } from '../components/WeddingSceneOverlay';
+import { useLanguage } from '../i18n';
 
 interface ContactPageProps {
   onCheckAvailability: () => void;
 }
 
 export function ContactPage({ onCheckAvailability }: ContactPageProps) {
+  const { language, t } = useLanguage();
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -83,17 +86,17 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
   return (
     <main className="pt-20">
       {/* Header */}
-      <section className="bg-woven-leaf py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <section className="relative isolate bg-woven-leaf py-20 lg:py-24">
+        <WeddingSceneOverlay scene="contact" />
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#6F9674]">
-            Let’s Plan Your Celebration
+            {t('Let’s Plan Your Celebration')}
           </p>
           <h1 className="font-display mt-4 max-w-3xl text-[clamp(2.5rem,5vw,4.3rem)] font-semibold leading-[1.06] text-[#244C3A]">
-            Tell Us What You’re Planning.
+            {t('Tell Us What You’re Planning.')}
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-[1.7] text-[#49382C]/85">
-            Let’s discuss the date, venue, and arrangements you need. Reach us directly or send
-            your enquiry through the form below.
+            {t('Let’s discuss the date, venue, and arrangements you need. Reach us directly or send your enquiry through the form below.')}
           </p>
         </div>
       </section>
@@ -105,11 +108,10 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
           <div className="space-y-8 lg:col-span-5">
             <div>
               <h2 className="font-display text-3xl font-semibold text-[#244C3A]">
-                Direct Contact
+                {t('Direct Contact')}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#49382C]/85">
-                Speak with {BUSINESS.name} for wedding management, shop openings, and event
-                decoration in Erode and nearby areas.
+                {t('Speak with Senthur Events for wedding management, shop openings, and event decoration in Erode and nearby areas.')}
               </p>
             </div>
 
@@ -121,7 +123,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                 <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#6F9674]" />
                 <div>
                   <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674]">
-                    Phone
+                    {t('Phone')}
                   </p>
                   <p className="mt-1 text-base font-medium text-[#244C3A] tabular-nums">
                     {BUSINESS.phoneDisplay}
@@ -130,7 +132,11 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
               </a>
 
               <a
-                href={buildWhatsAppLink('Vanakkam Senthur Events, I would like to discuss an event.')}
+                href={buildWhatsAppLink(
+                  language === 'ta'
+                    ? 'வணக்கம் செந்தூர் ஈவென்ட்ஸ், ஒரு நிகழ்ச்சி குறித்து பேச விரும்புகிறேன்.'
+                    : 'Vanakkam Senthur Events, I would like to discuss an event.'
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-4 py-5 transition-colors hover:text-[#1A382A]"
@@ -138,7 +144,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                 <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#6F9674]" />
                 <div>
                   <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674]">
-                    WhatsApp
+                    {t('WhatsApp')}
                   </p>
                   <p className="mt-1 text-base font-medium text-[#244C3A] tabular-nums">
                     {BUSINESS.phoneDisplay}
@@ -153,7 +159,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                 <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#6F9674]" />
                 <div>
                   <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674]">
-                    Email
+                    {t('Email')}
                   </p>
                   <p className="mt-1 break-all text-base font-medium text-[#244C3A]">
                     {BUSINESS.email}
@@ -170,7 +176,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#6F9674]" />
                 <div>
                   <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674]">
-                    Address
+                    {t('Address')}
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-[#244C3A]">
                     {BUSINESS.address}
@@ -187,7 +193,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                 <Instagram className="mt-0.5 h-5 w-5 shrink-0 text-[#6F9674]" />
                 <div>
                   <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674]">
-                    Instagram
+                    {t('Instagram')}
                   </p>
                   <p className="mt-1 text-base font-medium text-[#244C3A]">
                     {BUSINESS.instagramHandle}
@@ -201,17 +207,17 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
               onClick={onCheckAvailability}
               className="w-full rounded-md bg-[#EDF5EE] px-6 py-3.5 text-sm font-semibold text-[#244C3A] transition-colors hover:bg-[#C8E6C9]"
             >
-              Looking for a specific date? Check Live Calendar
+              {t('Looking for a specific date? Check Live Calendar')}
             </button>
           </div>
 
           {/* Functional Backend Inquiry Form */}
           <div className="rounded-lg border border-[#244C3A]/10 bg-[#EDF5EE]/45 p-6 sm:p-10 lg:col-span-7">
             <h2 className="font-display text-3xl font-semibold text-[#244C3A]">
-              Send an Enquiry
+              {t('Send an Enquiry')}
             </h2>
             <p className="mt-2 text-sm text-[#49382C]/80">
-              Fields marked with * are required. Your message is stored directly with our team.
+              {t('Fields marked with * are required. Your message is stored directly with our team.')}
             </p>
 
             {successRef ? (
@@ -220,21 +226,21 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                   <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#244C3A]" />
                   <div>
                     <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
-                      Enquiry Received
+                      {t('Enquiry Received')}
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-[#49382C]">
-                      Thank you for contacting Senthur Events. Your enquiry reference is{' '}
+                      {t('Thank you for contacting Senthur Events. Your enquiry reference is')}{' '}
                       <strong className="font-semibold text-[#244C3A] tabular-nums">
                         {successRef}
                       </strong>
-                      . Our team will reach out to discuss your celebration.
+                      . {t('Our team will reach out to discuss your celebration.')}
                     </p>
                     <button
                       type="button"
                       onClick={() => setSuccessRef('')}
                       className="mt-4 text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4"
                     >
-                      Send another enquiry
+                      {t('Send another enquiry')}
                     </button>
                   </div>
                 </div>
@@ -258,7 +264,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       htmlFor="contact-name"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Full Name *
+                      {t('Full Name *')}
                     </label>
                     <input
                       id="contact-name"
@@ -266,7 +272,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Your full name"
+                      placeholder={t('Your full name')}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     />
                   </div>
@@ -275,7 +281,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       htmlFor="contact-phone"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Phone Number *
+                      {t('Phone Number *')}
                     </label>
                     <input
                       id="contact-phone"
@@ -295,7 +301,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       htmlFor="contact-email"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Email Address *
+                      {t('Email Address *')}
                     </label>
                     <input
                       id="contact-email"
@@ -303,7 +309,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder={t('you@example.com')}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     />
                   </div>
@@ -312,7 +318,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       htmlFor="contact-type"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Event Type
+                      {t('Event Type')}
                     </label>
                     <select
                       id="contact-type"
@@ -322,7 +328,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                     >
                       {EVENT_TYPES.map((type) => (
                         <option key={type} value={type}>
-                          {type}
+                          {t(type)}
                         </option>
                       ))}
                     </select>
@@ -335,7 +341,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       htmlFor="contact-date"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Event Date (optional)
+                      {t('Event Date (optional)')}
                     </label>
                     <input
                       id="contact-date"
@@ -350,14 +356,14 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       htmlFor="contact-venue"
                       className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                     >
-                      Venue / Event Location
+                      {t('Venue / Event Location')}
                     </label>
                     <input
                       id="contact-venue"
                       type="text"
                       value={venue}
                       onChange={(e) => setVenue(e.target.value)}
-                      placeholder="Mandapam / area / city"
+                      placeholder={t('Mandapam / area / city')}
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
                     />
                   </div>
@@ -368,7 +374,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                     htmlFor="contact-message"
                     className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
                   >
-                    Message *
+                    {t('Message *')}
                   </label>
                   <textarea
                     id="contact-message"
@@ -376,14 +382,14 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                     required
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share your requirements, preferred themes, or questions..."
+                    placeholder={t('Share your requirements, preferred themes, or questions...')}
                     className="w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] p-3.5 text-sm text-[#244C3A]"
                   />
                 </div>
 
                 {error ? (
                   <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
-                    {error}
+                    {t(error)}
                   </p>
                 ) : null}
 
@@ -393,7 +399,7 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A] disabled:opacity-60 sm:w-auto"
                 >
                   <Send className="h-4 w-4" />
-                  {submitting ? 'Sending Enquiry...' : 'Send Enquiry'}
+                  {t(submitting ? 'Sending Enquiry...' : 'Send Enquiry')}
                 </button>
               </form>
             )}
@@ -407,10 +413,10 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
           <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#6F9674]">
-                Location
+                {t('Location')}
               </p>
               <h2 className="font-display mt-2 text-3xl font-semibold text-[#244C3A]">
-                Find Senthur Events in Erode
+                {t('Find Senthur Events in Erode')}
               </h2>
             </div>
             <a
@@ -419,13 +425,13 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4"
             >
-              Open in Google Maps
+              {t('Open in Google Maps')}
               <ExternalLink className="h-4 w-4" />
             </a>
           </div>
           <div className="overflow-hidden rounded-lg border border-[#244C3A]/15 bg-[#FFFDF5]">
             <iframe
-              title="Senthur Events Location Map — Erode, Tamil Nadu"
+              title={t('Senthur Events Location Map — Erode, Tamil Nadu')}
               src={BUSINESS.googleMapsEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { BUSINESS } from '../data/business';
 import { ThaaliEmblem, VaazhaiMaramArt } from './TamilMotifs';
 import { WelcomeHands } from './TraditionalWeddingAnimations';
+import { useLanguage } from '../i18n';
 
 interface TaglineRevealProps {
   onComplete: () => void;
@@ -14,6 +15,7 @@ interface TaglineRevealProps {
  */
 export function TaglineReveal({ onComplete }: TaglineRevealProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = useLanguage();
 
   useEffect(() => {
     const duration = prefersReducedMotion ? 1100 : 3000;
@@ -27,7 +29,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } }}
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#1A382A] text-[#FFFDF5]"
       role="dialog"
-      aria-label="Senthur Events traditional welcome"
+      aria-label={t('Senthur Events traditional welcome')}
     >
       <WelcomeHands />
 
@@ -108,7 +110,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
           }}
           className="font-display text-[clamp(2.2rem,5.2vw,4.5rem)] font-semibold leading-[1.08] tracking-tight text-[#FFFDF5]"
         >
-          Vanakkam
+          {language === 'ta' ? t('Vanakkam') : t('Welcome')}
         </motion.h1>
 
         <motion.p
@@ -117,7 +119,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
           transition={{ delay: prefersReducedMotion ? 0.2 : 1.25, duration: 0.55 }}
           className="font-display mt-3 text-lg text-[#E8DDC8] sm:text-xl"
         >
-          {BUSINESS.tagline}
+          {language === 'ta' ? BUSINESS.tamilTagline : BUSINESS.tagline}
         </motion.p>
 
         <motion.p
@@ -126,7 +128,9 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
           transition={{ delay: prefersReducedMotion ? 0.25 : 1.5, duration: 0.6 }}
           className="font-tamil mt-5 text-base font-medium text-[#C8E6C9] sm:text-lg"
         >
-          {BUSINESS.tamilTagline}
+          {language === 'ta'
+            ? BUSINESS.tamilSubtitle
+            : t('Your celebration, our responsibility.')}
         </motion.p>
       </div>
 
@@ -136,7 +140,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
         onClick={onComplete}
         className="absolute right-6 bottom-6 rounded-md border border-[#E8DDC8]/30 px-4 py-2 text-xs font-medium text-[#FFFDF5]/90 transition-colors hover:border-[#FFFDF5] hover:bg-[#244C3A]"
       >
-        Skip Welcome
+        {t('Skip Welcome')}
       </button>
     </motion.div>
   );

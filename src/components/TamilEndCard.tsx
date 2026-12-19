@@ -2,6 +2,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarCheck, Phone } from 'lucide-react';
 import { BUSINESS } from '../data/business';
 import { KolamBorderPattern, ThaaliEmblem, VaazhaiMaramArt } from './TamilMotifs';
+import { useLanguage } from '../i18n';
+import { WeddingSceneOverlay } from './WeddingSceneOverlay';
 
 interface TamilEndCardProps {
   onCheckAvailability: () => void;
@@ -9,10 +11,12 @@ interface TamilEndCardProps {
 
 export function TamilEndCard({ onCheckAvailability }: TamilEndCardProps) {
   const prefersReducedMotion = useReducedMotion();
+  const { language, t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden bg-woven-leaf text-[#244C3A]">
+    <section className="relative isolate overflow-hidden bg-woven-leaf text-[#244C3A]">
       <KolamBorderPattern className="h-7 w-full text-[#C5A46D]" />
+      <WeddingSceneOverlay scene="closing" />
 
       {/* Botanical banana tree framing on sides */}
       <div
@@ -87,7 +91,7 @@ export function TamilEndCard({ onCheckAvailability }: TamilEndCardProps) {
             transition={{ duration: prefersReducedMotion ? 0.45 : 0.62, ease: [0.16, 1, 0.3, 1] }}
             className="font-tamil text-[clamp(1.75rem,4vw,3.15rem)] font-bold leading-[1.35] text-[#244C3A]"
           >
-            {BUSINESS.tamilTagline}
+            {language === 'ta' ? BUSINESS.tamilTagline : t('Your celebration, our responsibility.')}
           </motion.h2>
         </div>
 
@@ -98,7 +102,9 @@ export function TamilEndCard({ onCheckAvailability }: TamilEndCardProps) {
           transition={{ delay: 0.25, duration: 0.6 }}
           className="font-tamil mt-5 text-base font-medium text-[#49382C] sm:text-lg"
         >
-          {BUSINESS.tamilSubtitle}
+          {language === 'ta'
+            ? BUSINESS.tamilSubtitle
+            : t('We will plan your wedding and celebration beautifully.')}
         </motion.p>
 
         <motion.div
@@ -124,7 +130,7 @@ export function TamilEndCard({ onCheckAvailability }: TamilEndCardProps) {
               className="inline-flex min-h-12 items-center gap-2 rounded-md border border-[#244C3A]/30 bg-[#FFFDF5] px-6 py-3 text-sm font-semibold text-[#244C3A] transition-colors hover:bg-[#C8E6C9]/60"
             >
               <Phone className="h-4 w-4" />
-              Call Now
+              {t('Call Now')}
             </a>
             <button
               type="button"
@@ -132,7 +138,7 @@ export function TamilEndCard({ onCheckAvailability }: TamilEndCardProps) {
               className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#244C3A] px-7 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
             >
               <CalendarCheck className="h-4 w-4" />
-              Check Availability
+              {t('Check Availability')}
             </button>
           </div>
         </motion.div>

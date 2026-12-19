@@ -5,6 +5,8 @@ import { BUSINESS } from '../data/business';
 import { REEL_SHOWCASE, type ReelShowcaseItem } from '../data/media';
 import { ResilientImage } from './ResilientImage';
 import { SectionHeading } from './SectionHeading';
+import { WeddingSceneOverlay } from './WeddingSceneOverlay';
+import { useLanguage } from '../i18n';
 
 function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -13,6 +15,7 @@ function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
   const [muted, setMuted] = useState(true);
   const [playbackError, setPlaybackError] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -94,8 +97,8 @@ function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
           <button
             type="button"
             onClick={togglePlay}
-            aria-label={playing ? 'Pause reel' : 'Play reel'}
-            title={playing ? 'Pause video' : 'Play video'}
+            aria-label={t(playing ? 'Pause reel' : 'Play reel')}
+            title={t(playing ? 'Pause video' : 'Play video')}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/70 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -103,8 +106,8 @@ function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
           <button
             type="button"
             onClick={toggleMute}
-            aria-label={muted ? 'Unmute reel' : 'Mute reel'}
-            title={muted ? 'Unmute video' : 'Mute video'}
+            aria-label={t(muted ? 'Unmute reel' : 'Mute reel')}
+            title={t(muted ? 'Unmute video' : 'Mute video')}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/70 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -115,7 +118,7 @@ function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
           href={item.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`View ${item.title} on Instagram`}
+          aria-label={`${t('View')} ${t(item.title)} ${t('on Instagram')}`}
           className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/65 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
         >
           <ExternalLink className="h-4 w-4" />
@@ -127,20 +130,20 @@ function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
           role="status"
           className="absolute top-14 right-3 rounded bg-[#12261C]/80 px-3 py-2 text-xs text-[#FFFDF5]"
         >
-          Video unavailable. Please try again later.
+          {t('Video unavailable. Please try again later.')}
         </p>
       ) : null}
 
       <div className="absolute inset-x-0 bottom-0 p-5 text-[#FFFDF5]">
         <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#C8E6C9]">
-          {item.category}
+          {t(item.category)}
           {item.isIllustrative ? ' · Preview' : ''}
         </p>
         <h3 className="font-display mt-1 text-xl font-semibold leading-snug">
-          {item.title}
+          {t(item.title)}
         </h3>
         <p className="mt-1.5 text-xs leading-relaxed text-[#E8DDC8]/90">
-          {item.caption}
+          {t(item.caption)}
         </p>
       </div>
     </motion.article>
@@ -148,9 +151,12 @@ function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
 }
 
 export function InstagramReelsCarousel() {
+  const { t } = useLanguage();
+
   return (
-    <section className="bg-[#FFFDF5] py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section className="relative isolate bg-[#FFFDF5] py-20 lg:py-28">
+      <WeddingSceneOverlay scene="floral" />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading
             eyebrow="Follow Our Journey"
@@ -165,7 +171,7 @@ export function InstagramReelsCarousel() {
             className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-[#244C3A]/20 px-5 py-2.5 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#EDF5EE]"
           >
             <Instagram className="h-4 w-4" />
-            Follow {BUSINESS.instagramHandle}
+            {t('Follow')} {BUSINESS.instagramHandle}
           </a>
         </div>
 

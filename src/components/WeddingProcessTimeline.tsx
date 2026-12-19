@@ -2,6 +2,8 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { ThaaliDivider } from './TamilMotifs';
+import { useLanguage } from '../i18n';
+import { WeddingSceneOverlay } from './WeddingSceneOverlay';
 
 interface WeddingProcessTimelineProps {
   onStartPlanning: () => void;
@@ -48,9 +50,12 @@ const PROCESS_STAGES = [
 export function WeddingProcessTimeline({
   onStartPlanning,
 }: WeddingProcessTimelineProps) {
+  const { t } = useLanguage();
+
   return (
-    <section className="bg-[#FFFDF5] py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section className="relative isolate bg-[#FFFDF5] py-20 lg:py-28">
+      <WeddingSceneOverlay scene="journey" />
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="From First Discussion to the Big Day"
           title="Your Wedding Journey, Made Simpler."
@@ -89,13 +94,13 @@ export function WeddingProcessTimeline({
                   {stage.step}
                 </div>
                 <p className="mt-1 text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674] lg:mt-5">
-                  {stage.note}
+                  {t(stage.note)}
                 </p>
                 <h3 className="font-display mt-1.5 text-2xl font-semibold leading-snug text-[#244C3A]">
-                  {stage.title}
+                  {t(stage.title)}
                 </h3>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#49382C]/85">
-                  {stage.description}
+                  {t(stage.description)}
                 </p>
               </motion.li>
             ))}
@@ -108,7 +113,7 @@ export function WeddingProcessTimeline({
             onClick={onStartPlanning}
             className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#244C3A] px-7 py-3 text-sm font-medium text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
           >
-            Start Planning Your Wedding
+            {t('Start Planning Your Wedding')}
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
