@@ -1,0 +1,6 @@
+{
+  "name": "Senthur Events",
+  "description": "Traditional Tamil wedding management, shop openings, grand launches, and event decoration in Erode, Tamil Nadu with live availability and booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

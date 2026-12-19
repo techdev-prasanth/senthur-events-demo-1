@@ -1,0 +1,30 @@
+{
+  "config": {
+    "defaultMode": "multi_slot",
+    "defaultDailyCapacity": 1
+  },
+  "adminCredential": null,
+  "bookings": [
+    {
+      "id": "bd35caaa-ca4c-4141-a25b-5b613e8f3950",
+      "referenceCode": "SE-261219-F63C",
+      "fullName": "kumar",
+      "phone": "789324982364",
+      "email": "jhdqwjh@Gmaill.com",
+      "eventType": "Wedding",
+      "eventDate": "2026-12-19",
+      "timeSlot": "morning",
+      "alternativeDate": "2026-12-19",
+      "venue": "erode",
+      "guestCount": 250,
+      "decorationRequirements": "ssss",
+      "message": "sss",
+      "status": "pending",
+      "adminNote": "",
+      "createdAt": "2026-12-19T09:56:14.520Z",
+      "updatedAt": "2026-12-19T09:56:14.520Z"
+    }
+  ],
+  "inquiries": [],
+  "overrides": {}
+}

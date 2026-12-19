@@ -1,0 +1,212 @@
+import type {
+  AdminDashboardData,
+  BookingConfig,
+  BookingRecord,
+  BookingStatus,
+  DateOverride,
+  DayAvailabilityDetail,
+  DayAvailabilitySummary,
+  EventType,
+  PublicBookingStatusLookup,
+  TimeSlotId,
+} from '../types';
+
+async function parseJson<T>(res: Response): Promise<T> {
+  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export async function fetchMonthAvailability(month: string): Promise<{
+  month: string;
+  config: BookingConfig;
+  days: DayAvailabilitySummary[];
+}> {
+  const res = await fetch(`/api/availability?month=${encodeURIComponent(month)}`);
+  return parseJson(res);
+}
+
+export async function fetchDateAvailability(date: string): Promise<DayAvailabilityDetail> {
+  const res = await fetch(`/api/availability/date?date=${encodeURIComponent(date)}`);
+  return parseJson(res);
+}
+
+export interface CreateBookingPayload {
+  fullName: string;
+  phone: string;
+  email: string;
+  eventType: EventType;
+  eventDate: string;
+  timeSlot: TimeSlotId;
+  alternativeDate: string;
+  venue: string;
+  guestCount: number;
+  decorationRequirements: string;
+  message: string;
+  website?: string;
+}
+
+export async function submitBookingRequest(payload: CreateBookingPayload): Promise<{
+  message: string;
+  booking: {
+    referenceCode: string;
+    eventType: EventType;
+    eventDate: string;
+    timeSlotLabel: string;
+    status: BookingStatus;
+    createdAt: string;
+  };
+}> {
+  const res = await fetch('/api/bookings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJson(res);
+}
+
+export async function lookupBookingStatus(
+  ref: string,
+  phone: string
+): Promise<PublicBookingStatusLookup> {
+  const params = new URLSearchParams({ ref, phone });
+  const res = await fetch(`/api/bookings/status?${params.toString()}`);
+  return parseJson(res);
+}
+
+export interface CreateInquiryPayload {
+  fullName: string;
+  phone: string;
+  email: string;
+  eventType: string;
+  eventDate: string;
+  venue: string;
+  message: string;
+  website?: string;
+}
+
+export async function submitContactInquiry(payload: CreateInquiryPayload): Promise<{
+  message: string;
+  referenceCode: string;
+}> {
+  const res = await fetch('/api/inquiries', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJson(res);
+}
+
+// --- Admin API (token held strictly in React memory) ---
+function authHeaders(token: string): HeadersInit {
+  return {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+}
+
+export async function fetchAdminAuthState(token: string | null): Promise<{
+  configured: boolean;
+  envOverride: boolean;
+  authenticated: boolean;
+}> {
+  const res = await fetch('/api/admin/auth-state', {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+  return parseJson(res);
+}
+
+export async function setupAdminPassword(password: string): Promise<{ token: string }> {
+  const res = await fetch('/api/admin/setup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  return parseJson(res);
+}
+
+export async function loginAdmin(password: string): Promise<{ token: string }> {
+  const res = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  return parseJson(res);
+}
+
+export async function logoutAdmin(token: string): Promise<void> {
+  await fetch('/api/admin/logout', {
+    method: 'POST',
+    headers: authHeaders(token),
+  });
+}
+
+export async function fetchAdminDashboard(token: string): Promise<AdminDashboardData> {
+  const res = await fetch('/api/admin/dashboard', {
+    headers: authHeaders(token),
+  });
+  return parseJson(res);
+}
+
+export async function updateAdminBooking(
+  token: string,
+  id: string,
+  patch: { status?: BookingStatus; adminNote?: string }
+): Promise<{ booking: BookingRecord }> {
+  const res = await fetch(`/api/admin/bookings/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(patch),
+  });
+  return parseJson(res);
+}
+
+export async function saveAdminDateOverride(
+  token: string,
+  override: DateOverride
+): Promise<{ override: DateOverride }> {
+  const res = await fetch('/api/admin/availability/date', {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: JSON.stringify(override),
+  });
+  return parseJson(res);
+}
+
+export async function deleteAdminDateOverride(
+  token: string,
+  date: string
+): Promise<void> {
+  const res = await fetch(`/api/admin/availability/date/${encodeURIComponent(date)}`, {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+  await parseJson(res);
+}
+
+export async function updateAdminConfig(
+  token: string,
+  config: BookingConfig
+): Promise<{ config: BookingConfig }> {
+  const res = await fetch('/api/admin/config', {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: JSON.stringify(config),
+  });
+  return parseJson(res);
+}
+
+export async function updateAdminInquiryStatus(
+  token: string,
+  id: string,
+  status: 'new' | 'contacted' | 'resolved'
+): Promise<void> {
+  const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify({ status }),
+  });
+  await parseJson(res);
+}

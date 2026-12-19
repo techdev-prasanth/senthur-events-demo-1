@@ -1,0 +1,138 @@
+import { useRef, useState } from 'react';
+import { ExternalLink, Instagram, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { BUSINESS } from '../data/business';
+import { REEL_SHOWCASE, type ReelShowcaseItem } from '../data/media';
+import { ResilientImage } from './ResilientImage';
+import { SectionHeading } from './SectionHeading';
+
+function ReelCard({ item }: { item: ReelShowcaseItem }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+
+  const togglePlay = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      void vid.play();
+      setPlaying(true);
+    } else {
+      vid.pause();
+      setPlaying(false);
+    }
+  };
+
+  const toggleMute = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    vid.muted = !vid.muted;
+    setMuted(vid.muted);
+  };
+
+  return (
+    <article className="group relative aspect-[9/16] w-[76%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#1A382A] sm:w-[42%] lg:w-[23.5%]">
+      {item.videoUrl ? (
+        <video
+          ref={videoRef}
+          src={item.videoUrl}
+          poster={item.poster}
+          muted={muted}
+          playsInline
+          loop
+          preload="metadata"
+          onClick={togglePlay}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <ResilientImage
+          src={item.poster}
+          alt={item.title}
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+      )}
+
+      {/* Contrast scrim for caption readability */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12261C]/90 via-[#12261C]/15 to-transparent"
+        aria-hidden="true"
+      />
+
+      {/* Top right controls: actual MP4 playback controls when videoUrl supplied */}
+      {item.videoUrl ? (
+        <div className="absolute top-3 right-3 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={playing ? 'Pause reel' : 'Play reel'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/70 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
+          >
+            {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? 'Unmute reel' : 'Mute reel'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/70 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
+          >
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
+        </div>
+      ) : (
+        <a
+          href={item.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`View ${item.title} on Instagram`}
+          className="absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/65 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
+        >
+          <ExternalLink className="h-4 w-4" />
+        </a>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 p-5 text-[#FFFDF5]">
+        <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#C8E6C9]">
+          {item.category}
+          {item.isIllustrative ? ' · Preview' : ''}
+        </p>
+        <h3 className="font-display mt-1 text-xl font-semibold leading-snug">
+          {item.title}
+        </h3>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#E8DDC8]/90">
+          {item.caption}
+        </p>
+      </div>
+    </article>
+  );
+}
+
+export function InstagramReelsCarousel() {
+  return (
+    <section className="bg-[#FFFDF5] py-20 lg:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+          <SectionHeading
+            eyebrow="Follow Our Journey"
+            title="Real Setups. Beautiful Celebrations."
+            description="Follow @senthurevents on Instagram for the latest decoration highlights and reels. Visual cards below support direct MP4 uploads."
+          />
+
+          <a
+            href={BUSINESS.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-[#244C3A]/20 px-5 py-2.5 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#EDF5EE]"
+          >
+            <Instagram className="h-4 w-4" />
+            Follow {BUSINESS.instagramHandle}
+          </a>
+        </div>
+
+        <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 lg:overflow-visible">
+          {REEL_SHOWCASE.map((item) => (
+            <ReelCard key={item.id} item={item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

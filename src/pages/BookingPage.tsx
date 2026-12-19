@@ -1,0 +1,769 @@
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  MessageCircle,
+  Search,
+  Send,
+} from 'lucide-react';
+import { BUSINESS, EVENT_TYPES, buildWhatsAppLink } from '../data/business';
+import {
+  fetchDateAvailability,
+  fetchMonthAvailability,
+  lookupBookingStatus,
+  submitBookingRequest,
+} from '../services/api';
+import type {
+  DayAvailabilityDetail,
+  DayAvailabilitySummary,
+  EventType,
+  PublicBookingStatusLookup,
+  TimeSlotId,
+} from '../types';
+import { AvailabilityCalendar } from '../components/AvailabilityCalendar';
+import { TamilEndCard } from '../components/TamilEndCard';
+import type { BookingPrefill } from './HomePage';
+
+interface BookingPageProps {
+  prefill?: BookingPrefill | null;
+  onClearPrefill: () => void;
+}
+
+function getTodayIST(): string {
+  const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  return ist.toISOString().slice(0, 10);
+}
+
+function formatReadableDate(dateStr: string): string {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function slotStatusLabel(status: 'available' | 'pending' | 'booked' | 'unavailable') {
+  switch (status) {
+    case 'available':
+      return { text: 'Available', className: 'text-[#244C3A]' };
+    case 'pending':
+      return { text: 'Pending Request', className: 'text-[#7A5D2B]' };
+    case 'booked':
+      return { text: 'Booked', className: 'text-[#FFFDF5]' };
+    case 'unavailable':
+      return { text: 'Unavailable', className: 'text-[#49382C]/55' };
+  }
+}
+
+export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
+  const today = getTodayIST();
+  const initialDate =
+    prefill?.eventDate && prefill.eventDate >= today ? prefill.eventDate : today;
+
+  const [monthKey, setMonthKey] = useState(initialDate.slice(0, 7));
+  const [monthDays, setMonthDays] = useState<DayAvailabilitySummary[]>([]);
+  const [monthLoading, setMonthLoading] = useState(true);
+  const [monthError, setMonthError] = useState('');
+
+  const [selectedDate, setSelectedDate] = useState(initialDate);
+  const [dateDetail, setDateDetail] = useState<DayAvailabilityDetail | null>(null);
+  const [dateLoading, setDateLoading] = useState(false);
+
+  // Booking form state
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState(prefill?.phone || '');
+  const [email, setEmail] = useState('');
+  const [eventType, setEventType] = useState<EventType>(prefill?.eventType || 'Wedding');
+  const [timeSlot, setTimeSlot] = useState<TimeSlotId | ''>('');
+  const [alternativeDate, setAlternativeDate] = useState('');
+  const [venue, setVenue] = useState(prefill?.venue || '');
+  const [guestCount, setGuestCount] = useState('250');
+  const [decorationRequirements, setDecorationRequirements] = useState('');
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // Honeypot
+
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [confirmation, setConfirmation] = useState<{
+    referenceCode: string;
+    eventType: EventType;
+    eventDate: string;
+    timeSlotLabel: string;
+    message: string;
+  } | null>(null);
+
+  // Status lookup state
+  const [lookupRef, setLookupRef] = useState('');
+  const [lookupPhone, setLookupPhone] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState('');
+  const [lookupResult, setLookupResult] = useState<PublicBookingStatusLookup | null>(null);
+
+  useEffect(() => {
+    if (prefill) {
+      if (prefill.eventType) setEventType(prefill.eventType);
+      if (prefill.venue) setVenue(prefill.venue);
+      if (prefill.phone) setPhone(prefill.phone);
+      if (prefill.eventDate && prefill.eventDate >= today) {
+        setSelectedDate(prefill.eventDate);
+        setMonthKey(prefill.eventDate.slice(0, 7));
+      }
+      onClearPrefill();
+    }
+  }, [prefill, onClearPrefill, today]);
+
+  const loadMonth = useCallback(async (targetMonth: string) => {
+    setMonthLoading(true);
+    setMonthError('');
+    try {
+      const res = await fetchMonthAvailability(targetMonth);
+      setMonthDays(res.days);
+    } catch (err) {
+      setMonthError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to load live availability from the booking server.'
+      );
+    } finally {
+      setMonthLoading(false);
+    }
+  }, []);
+
+  const loadDateDetail = useCallback(async (targetDate: string) => {
+    setDateLoading(true);
+    try {
+      const detail = await fetchDateAvailability(targetDate);
+      setDateDetail(detail);
+      setTimeSlot((prev) => {
+        if (
+          prev &&
+          detail.slots.some((s) => s.slotId === prev && s.status === 'available')
+        ) {
+          return prev;
+        }
+        const firstOpen = detail.slots.find((s) => s.status === 'available');
+        return firstOpen ? firstOpen.slotId : '';
+      });
+    } catch {
+      setDateDetail(null);
+      setTimeSlot('');
+    } finally {
+      setDateLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadMonth(monthKey);
+  }, [monthKey, loadMonth]);
+
+  useEffect(() => {
+    if (selectedDate) {
+      void loadDateDetail(selectedDate);
+    }
+  }, [selectedDate, loadDateDetail]);
+
+  const handleBookingSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitError('');
+
+    if (!selectedDate) {
+      setSubmitError('Please select a preferred event date from the calendar.');
+      return;
+    }
+    if (!timeSlot) {
+      setSubmitError('Please choose an available time slot for this date.');
+      return;
+    }
+    if (fullName.trim().length < 2) {
+      setSubmitError('Please enter your full name.');
+      return;
+    }
+    if (phone.replace(/\D/g, '').length < 10) {
+      setSubmitError('Please enter a valid 10-digit phone number.');
+      return;
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setSubmitError('Please enter a valid email address or leave it blank.');
+      return;
+    }
+    if (venue.trim().length < 2) {
+      setSubmitError('Please enter the venue or event location.');
+      return;
+    }
+    const guestsNum = Number(guestCount);
+    if (!Number.isFinite(guestsNum) || guestsNum < 10) {
+      setSubmitError('Please enter an expected guest count of at least 10.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await submitBookingRequest({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        eventType,
+        eventDate: selectedDate,
+        timeSlot,
+        alternativeDate,
+        venue: venue.trim(),
+        guestCount: Math.round(guestsNum),
+        decorationRequirements: decorationRequirements.trim(),
+        message: message.trim(),
+        website,
+      });
+
+      setConfirmation({
+        referenceCode: res.booking.referenceCode,
+        eventType: res.booking.eventType,
+        eventDate: res.booking.eventDate,
+        timeSlotLabel: res.booking.timeSlotLabel,
+        message: res.message,
+      });
+      setLookupRef(res.booking.referenceCode);
+      setLookupPhone(phone.trim());
+      setDecorationRequirements('');
+      setMessage('');
+
+      // Refresh live calendar and slot state immediately
+      await Promise.all([loadMonth(monthKey), loadDateDetail(selectedDate)]);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Unable to submit booking request.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleStatusLookup = async (e: FormEvent) => {
+    e.preventDefault();
+    setLookupError('');
+    setLookupResult(null);
+    setLookupLoading(true);
+    try {
+      const res = await lookupBookingStatus(lookupRef.trim(), lookupPhone.trim());
+      setLookupResult(res);
+    } catch (err) {
+      setLookupError(
+        err instanceof Error ? err.message : 'Unable to look up booking status.'
+      );
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  return (
+    <main className="pt-20">
+      {/* Page Hero */}
+      <section className="bg-woven-leaf py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#6F9674]">
+            Availability &amp; Booking
+          </p>
+          <h1 className="font-display mt-4 max-w-3xl text-[clamp(2.4rem,4.8vw,4.2rem)] font-semibold leading-[1.06] text-[#244C3A]">
+            Your Date. Your Celebration. Let’s Begin.
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-[1.7] text-[#49382C]/85">
+            Choose your event date, check available time slots directly from our live booking
+            server, and send your request. Slots are marked as booked only after staff review
+            and confirmation.
+          </p>
+        </div>
+      </section>
+
+      {/* Main Calendar + Booking Form */}
+      <section className="bg-[#FFFDF5] py-14 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-12">
+          {/* Left: Calendar + Slot Picker */}
+          <div className="space-y-6 lg:col-span-6">
+            {monthError ? (
+              <div
+                role="alert"
+                className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-900"
+              >
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+                <div>
+                  <p className="font-semibold">Live availability temporarily unreachable</p>
+                  <p className="mt-1">{monthError}</p>
+                  <a
+                    href={buildWhatsAppLink(
+                      `Vanakkam ${BUSINESS.name}, I would like to check availability for ${selectedDate}.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 font-medium underline"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Enquire directly on WhatsApp
+                  </a>
+                </div>
+              </div>
+            ) : null}
+
+            <AvailabilityCalendar
+              monthKey={monthKey}
+              days={monthDays}
+              selectedDate={selectedDate}
+              loading={monthLoading}
+              onChangeMonth={setMonthKey}
+              onSelectDate={(date) => {
+                setSelectedDate(date);
+                setConfirmation(null);
+                setSubmitError('');
+              }}
+            />
+
+            {/* Selected Date Slot Detail */}
+            <div className="rounded-lg border border-[#244C3A]/12 bg-[#EDF5EE]/55 p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-medium tracking-[0.16em] uppercase text-[#6F9674]">
+                    Selected Date
+                  </p>
+                  <h2 className="font-display mt-1 text-2xl font-semibold text-[#244C3A]">
+                    {formatReadableDate(selectedDate)}
+                  </h2>
+                </div>
+                {dateDetail ? (
+                  <p className="text-xs font-medium text-[#49382C]/80">
+                    {dateDetail.mode === 'exclusive'
+                      ? 'Exclusive single-booking day'
+                      : `Multi-slot mode · Capacity ${dateDetail.capacity}/slot`}
+                  </p>
+                ) : null}
+              </div>
+
+              {dateDetail?.publicNote ? (
+                <p className="mt-3 rounded-md bg-[#FFFDF5] px-3.5 py-2.5 text-xs text-[#49382C]">
+                  {dateDetail.publicNote}
+                </p>
+              ) : null}
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {dateLoading ? (
+                  <p className="py-4 text-sm text-[#49382C]/70 sm:col-span-2">
+                    Checking slots for this date...
+                  </p>
+                ) : dateDetail ? (
+                  dateDetail.slots.map((slot) => {
+                    const isOpen = slot.status === 'available';
+                    const isPicked = timeSlot === slot.slotId && isOpen;
+                    const labelMeta = slotStatusLabel(slot.status);
+
+                    return (
+                      <button
+                        key={slot.slotId}
+                        type="button"
+                        disabled={!isOpen}
+                        onClick={() => setTimeSlot(slot.slotId)}
+                        className={`flex flex-col items-start rounded-md border p-4 text-left transition-all ${
+                          slot.status === 'booked'
+                            ? 'cursor-not-allowed border-[#244C3A] bg-[#244C3A] text-[#FFFDF5]'
+                            : slot.status === 'pending'
+                            ? 'cursor-not-allowed border-[#C5A46D] bg-[#E8DDC8]/75 text-[#49382C]'
+                            : slot.status === 'unavailable'
+                            ? 'cursor-not-allowed border-[#49382C]/15 bg-[#49382C]/6 text-[#49382C]/50'
+                            : isPicked
+                            ? 'border-[#244C3A] bg-[#C8E6C9]/80 text-[#244C3A] ring-2 ring-[#244C3A]/40'
+                            : 'border-[#244C3A]/20 bg-[#FFFDF5] text-[#244C3A] hover:border-[#244C3A] hover:bg-[#EDF5EE]'
+                        }`}
+                      >
+                        <div className="flex w-full items-center justify-between gap-2">
+                          <span className="text-sm font-semibold">{slot.label}</span>
+                          <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                        </div>
+                        <span className="mt-1 text-xs opacity-80">{slot.timeRange}</span>
+                        <span className={`mt-2 text-[11px] font-semibold uppercase tracking-wide ${labelMeta.className}`}>
+                          {isPicked ? 'Selected' : labelMeta.text}
+                        </span>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <p className="py-4 text-sm text-[#49382C]/70 sm:col-span-2">
+                    Select a date from the calendar to view slot availability.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Track existing booking status */}
+            <div className="rounded-lg border border-[#244C3A]/12 bg-[#FFFDF5] p-5 sm:p-6">
+              <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
+                Check Existing Request Status
+              </h3>
+              <p className="mt-1 text-xs text-[#49382C]/75">
+                Enter your booking reference code and matching 10-digit phone number.
+              </p>
+              <form onSubmit={handleStatusLookup} className="mt-4 grid gap-3 sm:grid-cols-3">
+                <input
+                  type="text"
+                  value={lookupRef}
+                  onChange={(e) => setLookupRef(e.target.value)}
+                  placeholder="SE-261225-AB12"
+                  className="min-h-11 rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A] uppercase tabular-nums"
+                  required
+                />
+                <input
+                  type="tel"
+                  value={lookupPhone}
+                  onChange={(e) => setLookupPhone(e.target.value)}
+                  placeholder="Phone number"
+                  className="min-h-11 rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A] tabular-nums"
+                  required
+                />
+                <button
+                  type="submit"
+                  disabled={lookupLoading}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#EDF5EE] px-4 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]"
+                >
+                  <Search className="h-4 w-4" />
+                  {lookupLoading ? 'Checking...' : 'Check Status'}
+                </button>
+              </form>
+
+              {lookupError ? (
+                <p role="alert" className="mt-3 text-xs text-red-700">
+                  {lookupError}
+                </p>
+              ) : null}
+
+              {lookupResult ? (
+                <div className="mt-4 rounded-md border border-[#244C3A]/15 bg-[#EDF5EE]/70 p-4 text-sm text-[#244C3A]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold tabular-nums">
+                      {lookupResult.referenceCode}
+                    </span>
+                    <span className="font-semibold uppercase tracking-wider text-xs">
+                      Status: {lookupResult.status}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-[#49382C]">
+                    {lookupResult.eventType} · {formatReadableDate(lookupResult.eventDate)} ·{' '}
+                    {lookupResult.timeSlotLabel}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Right: Booking Request Form */}
+          <div className="rounded-lg border border-[#244C3A]/12 bg-[#EDF5EE]/45 p-6 sm:p-8 lg:col-span-6">
+            <h2 className="font-display text-3xl font-semibold text-[#244C3A]">
+              Request a Booking Slot
+            </h2>
+            <p className="mt-1.5 text-sm text-[#49382C]/80">
+              Submitting records your request as <strong>pending</strong>. Our team will verify
+              your requirements with you before confirming the booking.
+            </p>
+
+            {confirmation ? (
+              <div className="mt-6 rounded-md border border-[#6F9674]/50 bg-[#FFFDF5] p-6">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#244C3A]" />
+                  <div>
+                    <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
+                      Booking Request Pending
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#49382C]">
+                      {confirmation.message}
+                    </p>
+                    <dl className="mt-4 space-y-1.5 border-y border-[#244C3A]/10 py-3 text-sm text-[#244C3A]">
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[#49382C]/75">Reference Code</dt>
+                        <dd className="font-semibold tabular-nums">
+                          {confirmation.referenceCode}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[#49382C]/75">Event</dt>
+                        <dd>{confirmation.eventType}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[#49382C]/75">Date</dt>
+                        <dd>{formatReadableDate(confirmation.eventDate)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[#49382C]/75">Slot</dt>
+                        <dd>{confirmation.timeSlotLabel}</dd>
+                      </div>
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-[#49382C]/75">Status</dt>
+                        <dd className="font-semibold text-[#7A5D2B]">Pending Approval</dd>
+                      </div>
+                    </dl>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <a
+                        href={buildWhatsAppLink(
+                          `Vanakkam ${BUSINESS.name}, I submitted booking request ${confirmation.referenceCode} for ${confirmation.eventType} on ${confirmation.eventDate} (${confirmation.timeSlotLabel}).`
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#244C3A] px-5 py-2.5 text-sm font-medium text-[#FFFDF5] hover:bg-[#1A382A]"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Share on WhatsApp
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmation(null)}
+                        className="inline-flex min-h-11 items-center rounded-md border border-[#244C3A]/20 px-5 py-2.5 text-sm font-medium text-[#244C3A] hover:bg-[#EDF5EE]"
+                      >
+                        Submit Another Request
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleBookingSubmit} className="mt-6 space-y-4" noValidate>
+                {/* Honeypot */}
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="book-name"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Full Name *
+                    </label>
+                    <input
+                      id="book-name"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Your full name"
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="book-phone"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Phone Number *
+                    </label>
+                    <input
+                      id="book-phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A] tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="book-email"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Email Address
+                    </label>
+                    <input
+                      id="book-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="book-event-type"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Event Type *
+                    </label>
+                    <select
+                      id="book-event-type"
+                      value={eventType}
+                      onChange={(e) => setEventType(e.target.value as EventType)}
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                    >
+                      {EVENT_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="book-date"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Preferred Event Date *
+                    </label>
+                    <input
+                      id="book-date"
+                      type="date"
+                      min={today}
+                      required
+                      value={selectedDate}
+                      onChange={(e) => {
+                        setSelectedDate(e.target.value);
+                        if (e.target.value) setMonthKey(e.target.value.slice(0, 7));
+                      }}
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="book-alt-date"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Alternative Date (optional)
+                    </label>
+                    <input
+                      id="book-alt-date"
+                      type="date"
+                      min={today}
+                      value={alternativeDate}
+                      onChange={(e) => setAlternativeDate(e.target.value)}
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="book-venue"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Venue / Event Location *
+                    </label>
+                    <input
+                      id="book-venue"
+                      type="text"
+                      required
+                      value={venue}
+                      onChange={(e) => setVenue(e.target.value)}
+                      placeholder="Mandapam name & area"
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="book-guests"
+                      className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                    >
+                      Expected Guest Count *
+                    </label>
+                    <input
+                      id="book-guests"
+                      type="number"
+                      min={10}
+                      max={10000}
+                      required
+                      value={guestCount}
+                      onChange={(e) => setGuestCount(e.target.value)}
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A] tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="book-decor"
+                    className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                  >
+                    Decoration Requirements
+                  </label>
+                  <input
+                    id="book-decor"
+                    type="text"
+                    value={decorationRequirements}
+                    onChange={(e) => setDecorationRequirements(e.target.value)}
+                    placeholder="E.g. Traditional pandhal entrance, mandapam stage, jasmine garlands"
+                    className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm text-[#244C3A]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="book-message"
+                    className="mb-1.5 block text-xs font-medium tracking-wide text-[#244C3A]"
+                  >
+                    Additional Message
+                  </label>
+                  <textarea
+                    id="book-message"
+                    rows={3}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Any timings, rituals, or special notes..."
+                    className="w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] p-3.5 text-sm text-[#244C3A]"
+                  />
+                </div>
+
+                <div className="rounded-md bg-[#FFFDF5] px-4 py-3 text-xs text-[#49382C]">
+                  <strong>Selected slot:</strong>{' '}
+                  {timeSlot
+                    ? `${
+                        dateDetail?.slots.find((s) => s.slotId === timeSlot)?.label || timeSlot
+                      } on ${formatReadableDate(selectedDate)}`
+                    : 'Please select an available time slot on the left.'}
+                </div>
+
+                {submitError ? (
+                  <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
+                    {submitError}
+                  </p>
+                ) : null}
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="submit"
+                    disabled={submitting || !timeSlot}
+                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A] disabled:opacity-55 sm:flex-none"
+                  >
+                    <Send className="h-4 w-4" />
+                    {submitting ? 'Submitting Request...' : 'Submit Booking Request'}
+                  </button>
+                  <a
+                    href={buildWhatsAppLink(
+                      `Vanakkam ${BUSINESS.name}, I would like to enquire about ${eventType} on ${selectedDate} at ${venue || 'Erode'}.`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]/60"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    WhatsApp
+                  </a>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <TamilEndCard onCheckAvailability={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+    </main>
+  );
+}
