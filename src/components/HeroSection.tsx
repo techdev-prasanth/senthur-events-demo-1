@@ -130,7 +130,9 @@ export function HeroSection({
             transition={{ delay: 0.1, duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="font-display mt-5 text-[clamp(2.6rem,5.4vw,4.9rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-[#FFFDF5]"
           >
-            Your Dream Wedding, Beautifully Managed.
+            நினைவுகள் மலரட்டும், 
+            
+            விழாக்கள் சிறக்கட்டும்!
           </motion.h1>
 
           <motion.p

@@ -1,24 +1,38 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { ExternalLink, Instagram, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { BUSINESS } from '../data/business';
 import { REEL_SHOWCASE, type ReelShowcaseItem } from '../data/media';
 import { ResilientImage } from './ResilientImage';
 import { SectionHeading } from './SectionHeading';
 
-function ReelCard({ item }: { item: ReelShowcaseItem }) {
+function ReelCard({ item, index }: { item: ReelShowcaseItem; index: number }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const isInView = useInView(videoRef, { amount: 0.25 });
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
+  const [playbackError, setPlaybackError] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!isInView || prefersReducedMotion) {
+      video.pause();
+      return;
+    }
+
+    video.muted = true;
+    void video.play().catch(() => setPlaybackError(true));
+  }, [isInView, prefersReducedMotion]);
 
   const togglePlay = () => {
     const vid = videoRef.current;
     if (!vid) return;
     if (vid.paused) {
-      void vid.play();
-      setPlaying(true);
+      void vid.play().catch(() => setPlaybackError(true));
     } else {
       vid.pause();
-      setPlaying(false);
     }
   };
 
@@ -30,7 +44,17 @@ function ReelCard({ item }: { item: ReelShowcaseItem }) {
   };
 
   return (
-    <article className="group relative aspect-[9/16] w-[76%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#1A382A] sm:w-[42%] lg:w-[23.5%]">
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -7 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        opacity: { delay: index * 0.08, duration: 0.55 },
+        y: { delay: index * 0.08, duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+      }}
+      className="group relative aspect-[9/16] w-[76%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#1A382A] sm:w-[42%] lg:w-[23.5%]"
+    >
       {item.videoUrl ? (
         <video
           ref={videoRef}
@@ -39,8 +63,15 @@ function ReelCard({ item }: { item: ReelShowcaseItem }) {
           muted={muted}
           playsInline
           loop
-          preload="metadata"
+          autoPlay={isInView && !prefersReducedMotion}
+          preload={isInView ? 'metadata' : 'none'}
           onClick={togglePlay}
+          onPlay={() => {
+            setPlaying(true);
+            setPlaybackError(false);
+          }}
+          onPause={() => setPlaying(false)}
+          onError={() => setPlaybackError(true)}
           className="h-full w-full object-cover"
         />
       ) : (
@@ -64,6 +95,7 @@ function ReelCard({ item }: { item: ReelShowcaseItem }) {
             type="button"
             onClick={togglePlay}
             aria-label={playing ? 'Pause reel' : 'Play reel'}
+            title={playing ? 'Pause video' : 'Play video'}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/70 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -72,6 +104,7 @@ function ReelCard({ item }: { item: ReelShowcaseItem }) {
             type="button"
             onClick={toggleMute}
             aria-label={muted ? 'Unmute reel' : 'Mute reel'}
+            title={muted ? 'Unmute video' : 'Mute video'}
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#12261C]/70 text-[#FFFDF5] backdrop-blur-sm transition-colors hover:bg-[#244C3A]"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -89,6 +122,15 @@ function ReelCard({ item }: { item: ReelShowcaseItem }) {
         </a>
       )}
 
+      {playbackError ? (
+        <p
+          role="status"
+          className="absolute top-14 right-3 rounded bg-[#12261C]/80 px-3 py-2 text-xs text-[#FFFDF5]"
+        >
+          Video unavailable. Please try again later.
+        </p>
+      ) : null}
+
       <div className="absolute inset-x-0 bottom-0 p-5 text-[#FFFDF5]">
         <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#C8E6C9]">
           {item.category}
@@ -101,7 +143,7 @@ function ReelCard({ item }: { item: ReelShowcaseItem }) {
           {item.caption}
         </p>
       </div>
-    </article>
+    </motion.article>
   );
 }
 
@@ -113,7 +155,7 @@ export function InstagramReelsCarousel() {
           <SectionHeading
             eyebrow="Follow Our Journey"
             title="Real Setups. Beautiful Celebrations."
-            description="Follow @senthurevents on Instagram for the latest decoration highlights and reels. Visual cards below support direct MP4 uploads."
+            description="Watch highlights from Senthur Events and explore recent celebrations."
           />
 
           <a
@@ -128,8 +170,8 @@ export function InstagramReelsCarousel() {
         </div>
 
         <div className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 lg:overflow-visible">
-          {REEL_SHOWCASE.map((item) => (
-            <ReelCard key={item.id} item={item} />
+          {REEL_SHOWCASE.map((item, index) => (
+            <ReelCard key={item.id} item={item} index={index} />
           ))}
         </div>
       </div>

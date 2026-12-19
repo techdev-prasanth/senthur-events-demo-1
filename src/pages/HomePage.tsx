@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Flower2,
@@ -75,6 +75,22 @@ export function HomePage({
   const [quickDate, setQuickDate] = useState('');
   const [quickVenue, setQuickVenue] = useState('');
   const [quickPhone, setQuickPhone] = useState('');
+  const experienceRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress: experienceProgress } = useScroll({
+    target: experienceRef,
+    offset: ['start end', 'end start'],
+  });
+  const experienceImageY = useTransform(
+    experienceProgress,
+    [0, 1],
+    [prefersReducedMotion ? '0%' : '-8%', prefersReducedMotion ? '0%' : '8%']
+  );
+  const experienceImageScale = useTransform(
+    experienceProgress,
+    [0, 0.5, 1],
+    prefersReducedMotion ? [1, 1, 1] : [1.08, 1, 1.08]
+  );
 
   const filteredGallery = useMemo(() => {
     if (galleryFilter === 'All') return GALLERY_ITEMS;
@@ -148,13 +164,21 @@ export function HomePage({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setGalleryFilter(cat)}
-                  className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+                  className={`relative shrink-0 overflow-hidden rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-[#244C3A] text-[#FFFDF5]'
+                      ? 'text-[#FFFDF5]'
                       : 'bg-[#FFFDF5] text-[#49382C] hover:bg-[#C8E6C9]/60'
                   }`}
                 >
-                  {cat}
+                  {active ? (
+                    <motion.span
+                      layoutId="featured-gallery-filter"
+                      className="absolute inset-0 rounded-md bg-[#244C3A]"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{cat}</span>
                 </button>
               );
             })}
@@ -185,6 +209,7 @@ export function HomePage({
                   onClick={() => setLightboxIndex(idx)}
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  whileHover={{ y: -5 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                   className={`group relative overflow-hidden rounded-lg bg-[#1A382A] text-left ${spanClass}`}
@@ -215,13 +240,21 @@ export function HomePage({
       </section>
 
       {/* Section 7: Featured Grand Wedding Experience Banner */}
-      <section className="relative overflow-hidden bg-[#1A382A] py-28 text-[#FFFDF5] lg:py-36">
+      <section
+        ref={experienceRef}
+        className="relative overflow-hidden bg-[#1A382A] py-28 text-[#FFFDF5] lg:py-36"
+      >
         <div className="absolute inset-0">
-          <ResilientImage
-            src={MEDIA_ASSETS.mandapStage}
-            alt="Grand traditional Tamil wedding stage with fresh white flowers, natural foliage, and brass lamps"
-            className="h-full w-full object-cover opacity-55"
-          />
+          <motion.div
+            style={{ y: experienceImageY, scale: experienceImageScale }}
+            className="absolute -inset-y-[8%] inset-x-0 will-change-transform"
+          >
+            <ResilientImage
+              src={MEDIA_ASSETS.mandapStage}
+              alt="Grand traditional Tamil wedding stage with fresh white flowers, natural foliage, and brass lamps"
+              className="h-full w-full object-cover opacity-55"
+            />
+          </motion.div>
           <div
             className="absolute inset-0 bg-gradient-to-r from-[#12261C]/90 via-[#1A382A]/72 to-[#12261C]/55"
             aria-hidden="true"
@@ -229,10 +262,22 @@ export function HomePage({
         </div>
 
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8E6C9]">
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-2xl"
+          >
+            <motion.p
+              initial={{ opacity: 0, letterSpacing: '0.12em' }}
+              whileInView={{ opacity: 1, letterSpacing: '0.22em' }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.12 }}
+              className="text-xs font-medium tracking-[0.22em] uppercase text-[#C8E6C9]"
+            >
               Made for Your Special Day
-            </p>
+            </motion.p>
             <h2 className="font-display mt-4 text-[clamp(2.35rem,4.4vw,4rem)] font-semibold leading-[1.06] text-[#FFFDF5]">
               A Grand Celebration, Planned Around You.
             </h2>
@@ -250,7 +295,7 @@ export function HomePage({
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -293,7 +338,13 @@ export function HomePage({
       <section className="bg-[#244C3A] py-20 text-[#FFFDF5] lg:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-5"
+            >
               <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#C8E6C9]">
                 Live Slot Availability
               </p>
@@ -304,10 +355,14 @@ export function HomePage({
                 Share your event date, venue, and phone number. Check real-time slot
                 availability and take the first step towards your celebration.
               </p>
-            </div>
+            </motion.div>
 
-            <form
+            <motion.form
               onSubmit={handleQuickBookingSubmit}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ delay: 0.12, duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
               className="grid gap-4 rounded-lg border border-[#E8DDC8]/20 bg-[#1A382A]/75 p-6 sm:grid-cols-3 sm:p-8 lg:col-span-7"
             >
               <div>
@@ -382,7 +437,7 @@ export function HomePage({
                   Enquire on WhatsApp
                 </a>
               </div>
-            </form>
+            </motion.form>
           </div>
         </div>
       </section>

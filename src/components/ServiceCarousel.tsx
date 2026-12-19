@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { WEDDING_SERVICES } from '../data/media';
 import type { EventType } from '../types';
@@ -58,15 +59,23 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
           className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4"
         >
           {WEDDING_SERVICES.map((service, idx) => (
-            <article
+            <motion.article
               key={service.id}
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -7 }}
+              viewport={{ once: true, amount: 0.18 }}
+              transition={{
+                opacity: { delay: idx * 0.07, duration: 0.55 },
+                y: { delay: idx * 0.07, duration: 0.55, ease: [0.16, 1, 0.3, 1] },
+              }}
               className="group flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-[#244C3A]/10 bg-[#FFFDF5] sm:w-[46%] lg:w-[31%]"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-[#E8DDC8]/40">
                 <ResilientImage
                   src={service.image}
                   alt={service.alt}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
                 />
               </div>
               <div className="flex flex-1 flex-col justify-between p-6">
@@ -90,7 +99,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>
