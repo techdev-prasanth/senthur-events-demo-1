@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
@@ -40,7 +40,19 @@ interface HomePageProps {
   onReplayIntro: () => void;
 }
 
-const FEATURED_FILTERS = ['All', 'Wedding', 'Wedding Stage', 'Wedding Entrance', 'Shop Opening'] as const;
+const FEATURED_FILTERS = [
+  'All',
+  'Engagement',
+  'Wedding',
+  'Wedding Stage / Mandapam',
+  'Wedding Entrance',
+  'Reception',
+  'Outdoor Events',
+  'School Events',
+  'College Events',
+  'Shop Opening',
+  'Corporate Events',
+] as const;
 
 const WHY_HIGHLIGHTS = [
   {
@@ -80,6 +92,8 @@ export function HomePage({
   const [quickDate, setQuickDate] = useState('');
   const [quickVenue, setQuickVenue] = useState('');
   const [quickPhone, setQuickPhone] = useState('');
+  const galleryTrackRef = useRef<HTMLDivElement>(null);
+  const galleryInteractionRef = useRef(false);
   const { language, t } = useLanguage();
   const experienceRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -101,9 +115,46 @@ export function HomePage({
   const filteredGallery = useMemo(() => {
     if (galleryFilter === 'All') return GALLERY_ITEMS;
     return GALLERY_ITEMS.filter((item) =>
-      item.categories.includes(galleryFilter as never)
+      item.categories.includes(galleryFilter)
     );
   }, [galleryFilter]);
+
+  useEffect(() => {
+    galleryTrackRef.current?.scrollTo({
+      left: 0,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [galleryFilter, prefersReducedMotion]);
+
+  useEffect(() => {
+    const track = galleryTrackRef.current;
+    if (!track || prefersReducedMotion || filteredGallery.length < 2) return;
+
+    const timer = window.setInterval(() => {
+      if (
+        document.hidden ||
+        galleryInteractionRef.current ||
+        track.matches(':hover') ||
+        track.contains(document.activeElement)
+      ) {
+        return;
+      }
+
+      const firstCard = track.firstElementChild;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (!firstCard || maxScroll <= 1) return;
+
+      const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+      const step = firstCard.getBoundingClientRect().width + gap;
+      if (track.scrollLeft + step >= maxScroll - 8) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        track.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [filteredGallery.length, prefersReducedMotion]);
 
   const handleQuickBookingSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -171,7 +222,10 @@ export function HomePage({
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setGalleryFilter(cat)}
+                  onClick={() => {
+                    setGalleryFilter(cat);
+                    setLightboxIndex(null);
+                  }}
                   className={`relative shrink-0 overflow-hidden rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                     active
                       ? 'text-[#FFFDF5]'
@@ -192,23 +246,30 @@ export function HomePage({
             })}
           </div>
 
-          {/* Editorial Asymmetric Masonry Grid */}
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Responsive, swipeable celebration photo slider */}
+          <div
+            ref={galleryTrackRef}
+            className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3"
+            role="region"
+            aria-label={t('Featured gallery carousel')}
+            aria-live="off"
+            onPointerDown={() => {
+              galleryInteractionRef.current = true;
+            }}
+            onPointerUp={() => {
+              galleryInteractionRef.current = false;
+            }}
+            onPointerCancel={() => {
+              galleryInteractionRef.current = false;
+            }}
+          >
             {filteredGallery.map((item, idx) => {
-              const spanClass =
-                galleryFilter === 'All'
-                  ? idx === 0
-                    ? 'lg:col-span-7 aspect-[16/10]'
-                    : idx === 1
-                    ? 'lg:col-span-5 aspect-[4/3] lg:aspect-auto lg:min-h-[340px]'
-                    : idx === 2
-                    ? 'lg:col-span-4 aspect-[3/4]'
-                    : idx === 3
-                    ? 'lg:col-span-4 aspect-[4/3] lg:aspect-[3/4]'
-                    : idx === 4
-                    ? 'lg:col-span-4 aspect-[4/3] lg:aspect-[3/4]'
-                    : 'lg:col-span-12 aspect-[16/8]'
-                  : 'lg:col-span-4 aspect-[4/3]';
+              const aspectClass =
+                item.aspect === 'tall'
+                  ? 'aspect-[3/4]'
+                  : item.aspect === 'wide'
+                    ? 'aspect-[16/10]'
+                    : 'aspect-[4/3]';
 
               return (
                 <motion.button
@@ -220,7 +281,7 @@ export function HomePage({
                   whileHover={{ y: -5 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className={`group relative overflow-hidden rounded-lg bg-[#1A382A] text-left ${spanClass}`}
+                  className={`group relative w-[84%] shrink-0 snap-start overflow-hidden rounded-lg bg-[#1A382A] text-left sm:w-[46%] lg:w-[31%] ${aspectClass}`}
                 >
                   <ResilientImage
                     src={item.image}

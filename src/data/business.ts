@@ -3,7 +3,7 @@ import type { EventType, TimeSlotDefinition } from '../types';
 export const BUSINESS = {
   name: 'Senthur Events',
   category: 'Wedding Services & Event Management',
-  tagline: 'Function Ungaluthu, Tension Engaluthu!',
+  tagline: 'Function Ungalodathu, Tension Engalodathu!',
   tamilTagline: 'Function உங்களோடது, Tension எங்களோடது!',
   tamilSubtitle: 'உங்கள் திருமணத்தையும் கொண்டாட்டத்தையும் அழகாகத் திட்டமிடுவோம்.',
   phoneDisplay: '+91 95785 47696',
@@ -70,14 +70,18 @@ export const TIME_SLOTS: TimeSlotDefinition[] = [
 
 export const GALLERY_CATEGORIES = [
   'All Events',
-  'Wedding',
   'Engagement',
-  'Reception',
-  'Traditional Functions',
-  'Wedding Stage',
-  'Floral Decoration',
+  'Wedding',
+  'Wedding Stage / Mandapam',
   'Wedding Entrance',
+  'Reception',
+  'Outdoor Events',
+  'School Events',
+  'College Events',
   'Shop Opening',
+  'Corporate Events',
+  'Traditional Functions',
+  'Floral Decoration',
   'Grand Launches',
   'Other Event Decoration',
 ] as const;

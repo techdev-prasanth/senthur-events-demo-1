@@ -18,7 +18,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
   const { language, t } = useLanguage();
 
   useEffect(() => {
-    const duration = prefersReducedMotion ? 1100 : 3000;
+    const duration = prefersReducedMotion ? 1200 : 3300;
     const timer = window.setTimeout(onComplete, duration);
     return () => window.clearTimeout(timer);
   }, [onComplete, prefersReducedMotion]);
@@ -36,7 +36,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       {/* Subtle botanical framing drawn from left & right */}
       <motion.div
         initial={{ opacity: 0, x: -40 }}
-        animate={{ opacity: 0.24, x: 0 }}
+        animate={{ opacity: 0.29, x: 0 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute -bottom-6 -left-6 hidden text-[#C8E6C9] sm:block"
       >
@@ -44,7 +44,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       </motion.div>
       <motion.div
         initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 0.24, x: 0 }}
+        animate={{ opacity: 0.29, x: 0 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute -right-6 -bottom-6 hidden text-[#C8E6C9] sm:block"
       >
@@ -55,7 +55,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       {!prefersReducedMotion ? (
         <motion.div
           initial={{ opacity: 0, scale: 0.55 }}
-          animate={{ opacity: [0, 0.45, 0], scale: [0.55, 1.35, 1.6] }}
+          animate={{ opacity: [0, 0.5, 0], scale: [0.55, 1.35, 1.6] }}
           transition={{ delay: 0.85, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="pointer-events-none absolute h-72 w-72 rounded-full border border-[#C5A46D] sm:h-96 sm:w-96"
           aria-hidden="true"

@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
  * major section transitions, and the closing Tamil end card.
  */
 export function ThaaliEmblem({
-  className = 'w-8 h-8',
+  className = 'h-6 w-9 shrink-0',
   stroke = '#C5A46D',
   accent = '#244C3A',
 }: {
@@ -15,33 +15,78 @@ export function ThaaliEmblem({
 }) {
   return (
     <svg
-      viewBox="0 0 64 40"
+      viewBox="0 0 36 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      {/* Flowing sacred thread curves */}
+      {/* Curved thaali thread / tubular kodi ends */}
       <path
-        d="M4 10C13 10 18 22 25 22H39C46 22 51 10 60 10"
+        d="M2.5 5.5C6 10.5 9.5 11.5 13 11.5M33.5 5.5C30 10.5 26.5 11.5 23 11.5"
         stroke={stroke}
-        strokeWidth="1.6"
+        strokeWidth="1.3"
         strokeLinecap="round"
       />
-      {/* Left & right mangalyam side pendants (gundu) */}
-      <circle cx="24" cy="22" r="3" stroke={stroke} strokeWidth="1.5" fill={accent} fillOpacity="0.12" />
-      <circle cx="40" cy="22" r="3" stroke={stroke} strokeWidth="1.5" fill={accent} fillOpacity="0.12" />
-      {/* Center connected thaali pendant */}
-      <path
-        d="M32 13C35.5 17 37.5 20.8 37.5 24.5C37.5 28.2 35.1 31 32 33C28.9 31 26.5 28.2 26.5 24.5C26.5 20.8 28.5 17 32 13Z"
+
+      {/* Side coin (Kasu) hanging rings */}
+      <circle cx="8" cy="10.2" r="0.9" fill={stroke} />
+      <circle cx="28" cy="10.2" r="0.9" fill={stroke} />
+
+      {/* Left & right Kasu (traditional gold coins) */}
+      <circle
+        cx="7.5"
+        cy="14.2"
+        r="3.3"
         stroke={stroke}
-        strokeWidth="1.8"
+        strokeWidth="1.15"
         fill={stroke}
         fillOpacity="0.18"
       />
-      {/* Subtle central flame/leaf dot */}
-      <path d="M32 19.5V27.5" stroke={accent} strokeWidth="1.2" strokeLinecap="round" />
-      <circle cx="32" cy="18.5" r="1.1" fill={accent} />
+      <circle cx="7.5" cy="14.2" r="1.4" stroke={accent} strokeWidth="0.7" opacity="0.65" />
+
+      <circle
+        cx="28.5"
+        cy="14.2"
+        r="3.3"
+        stroke={stroke}
+        strokeWidth="1.15"
+        fill={stroke}
+        fillOpacity="0.18"
+      />
+      <circle cx="28.5" cy="14.2" r="1.4" stroke={accent} strokeWidth="0.7" opacity="0.65" />
+
+      {/* Left & right faceted Gundu (diamond gold beads) */}
+      <path
+        d="M11.6 11.5L13.2 9.4L14.8 11.5L13.2 13.6Z"
+        stroke={stroke}
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+        fill={stroke}
+        fillOpacity="0.22"
+      />
+      <path
+        d="M21.2 11.5L22.8 9.4L24.4 11.5L22.8 13.6Z"
+        stroke={stroke}
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+        fill={stroke}
+        fillOpacity="0.22"
+      />
+
+      {/* Center Thirumangalyam (arch top + classic 3-pronged base) */}
+      <path
+        d="M15.1 14.5V10.6C15.1 8.8 16.4 7.8 18 7.8C19.6 7.8 20.9 8.8 20.9 10.6V14.5L21.3 19.3C21.3 19.7 20.7 19.9 20.4 19.5L19.1 16.1L18.4 19.9C18.3 20.4 17.7 20.4 17.6 19.9L16.9 16.1L15.6 19.5C15.3 19.9 14.7 19.7 14.7 19.3L15.1 14.5Z"
+        stroke={stroke}
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+        fill={stroke}
+        fillOpacity="0.2"
+      />
+
+      {/* Inner bar & sacred pottu dot on the Thirumangalyam */}
+      <path d="M15.5 13.5H20.5" stroke={accent} strokeWidth="0.85" strokeLinecap="round" />
+      <circle cx="18" cy="10.8" r="0.95" fill={accent} />
     </svg>
   );
 }

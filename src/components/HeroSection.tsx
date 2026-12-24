@@ -189,7 +189,7 @@ export function HeroSection({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45, duration: 0.7 }}
-            className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#FFFDF5]/20 pt-5 text-sm text-[#E8DDC8]/90"
+            className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#FFFDF5]/20 pt-5 text-sm text-[#E8DDC8]"
           >
             <span className="flex items-center gap-2.5">
               <motion.span style={{ y: thaaliY, rotate: thaaliRotate }} className="inline-flex">

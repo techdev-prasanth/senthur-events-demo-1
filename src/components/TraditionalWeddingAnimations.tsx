@@ -1,55 +1,142 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
-export function AnimatedThaaliConnection({ className = '' }: { className?: string }) {
-  const prefersReducedMotion = useReducedMotion();
+// export function AnimatedThaaliConnection({ className = '' }: { className?: string }) {
+//   const prefersReducedMotion = useReducedMotion();
 
+//   return (
+//     <svg
+//       viewBox="0 0 48 32"
+//       fill="none"
+//       xmlns="http://www.w3.org/2000/svg"
+//       className={className}
+//       aria-hidden="true"
+//     >
+//       <motion.path
+//         d="M2 8C10 8 15 18 23 19"
+//         stroke="#C5A46D"
+//         strokeWidth="1.5"
+//         strokeLinecap="round"
+//         initial={prefersReducedMotion ? false : { pathLength: 0 }}
+//         animate={{ pathLength: 1 }}
+//         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+//       />
+//       <motion.path
+//         d="M46 8C38 8 33 18 25 19"
+//         stroke="#C5A46D"
+//         strokeWidth="1.5"
+//         strokeLinecap="round"
+//         initial={prefersReducedMotion ? false : { pathLength: 0 }}
+//         animate={{ pathLength: 1 }}
+//         transition={{ delay: 0.12, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+//       />
+//       <circle cx="23" cy="19" r="2.1" fill="#FFFDF5" stroke="#C5A46D" strokeWidth="1.2" />
+//       <circle cx="25" cy="19" r="2.1" fill="#FFFDF5" stroke="#C5A46D" strokeWidth="1.2" />
+//       <motion.g
+//         initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.72, y: -3, rotate: -10 }}
+//         animate={{ opacity: 1, scale: 1, y: 0, rotate: [0, 4, -2, 0] }}
+//         transition={{
+//           delay: prefersReducedMotion ? 0 : 0.7,
+//           duration: prefersReducedMotion ? 0 : 0.85,
+//           ease: [0.16, 1, 0.3, 1],
+//         }}
+//         style={{ transformOrigin: '24px 19px' }}
+//       >
+//         <path
+//           d="M24 13C27 16.4 29.2 19.5 29.2 22.4C29.2 26 26.8 28.5 24 30C21.2 28.5 18.8 26 18.8 22.4C18.8 19.5 21 16.4 24 13Z"
+//           fill="#C5A46D"
+//           fillOpacity="0.28"
+//           stroke="#C5A46D"
+//           strokeWidth="1.4"
+//         />
+//         <path d="M24 18V25" stroke="#FFFDF5" strokeWidth="1" strokeLinecap="round" />
+//       </motion.g>
+//     </svg>
+//   );
+// }
+
+export function AnimatedThaaliConnection({
+  className = 'h-6 w-9 shrink-0',
+  stroke = '#C5A46D',
+  accent = '#244C3A',
+}: {
+  className?: string;
+  stroke?: string;
+  accent?: string;
+}) {
   return (
     <svg
-      viewBox="0 0 48 32"
+      viewBox="0 0 36 24"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <motion.path
-        d="M2 8C10 8 15 18 23 19"
-        stroke="#C5A46D"
-        strokeWidth="1.5"
+      {/* Curved thaali thread / tubular kodi ends */}
+      <path
+        d="M2.5 5.5C6 10.5 9.5 11.5 13 11.5M33.5 5.5C30 10.5 26.5 11.5 23 11.5"
+        stroke={stroke}
+        strokeWidth="1.3"
         strokeLinecap="round"
-        initial={prefersReducedMotion ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
       />
-      <motion.path
-        d="M46 8C38 8 33 18 25 19"
-        stroke="#C5A46D"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        initial={prefersReducedMotion ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ delay: 0.12, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+
+      {/* Side coin (Kasu) hanging rings */}
+      <circle cx="8" cy="10.2" r="0.9" fill={stroke} />
+      <circle cx="28" cy="10.2" r="0.9" fill={stroke} />
+
+      {/* Left & right Kasu (traditional gold coins) */}
+      <circle
+        cx="7.5"
+        cy="14.2"
+        r="3.3"
+        stroke={stroke}
+        strokeWidth="1.15"
+        fill={stroke}
+        fillOpacity="0.18"
       />
-      <circle cx="23" cy="19" r="2.1" fill="#FFFDF5" stroke="#C5A46D" strokeWidth="1.2" />
-      <circle cx="25" cy="19" r="2.1" fill="#FFFDF5" stroke="#C5A46D" strokeWidth="1.2" />
-      <motion.g
-        initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.72, y: -3, rotate: -10 }}
-        animate={{ opacity: 1, scale: 1, y: 0, rotate: [0, 4, -2, 0] }}
-        transition={{
-          delay: prefersReducedMotion ? 0 : 0.7,
-          duration: prefersReducedMotion ? 0 : 0.85,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        style={{ transformOrigin: '24px 19px' }}
-      >
-        <path
-          d="M24 13C27 16.4 29.2 19.5 29.2 22.4C29.2 26 26.8 28.5 24 30C21.2 28.5 18.8 26 18.8 22.4C18.8 19.5 21 16.4 24 13Z"
-          fill="#C5A46D"
-          fillOpacity="0.28"
-          stroke="#C5A46D"
-          strokeWidth="1.4"
-        />
-        <path d="M24 18V25" stroke="#FFFDF5" strokeWidth="1" strokeLinecap="round" />
-      </motion.g>
+      <circle cx="7.5" cy="14.2" r="1.4" stroke={accent} strokeWidth="0.7" opacity="0.65" />
+
+      <circle
+        cx="28.5"
+        cy="14.2"
+        r="3.3"
+        stroke={stroke}
+        strokeWidth="1.15"
+        fill={stroke}
+        fillOpacity="0.18"
+      />
+      <circle cx="28.5" cy="14.2" r="1.4" stroke={accent} strokeWidth="0.7" opacity="0.65" />
+
+      {/* Left & right faceted Gundu (diamond gold beads) */}
+      <path
+        d="M11.6 11.5L13.2 9.4L14.8 11.5L13.2 13.6Z"
+        stroke={stroke}
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+        fill={stroke}
+        fillOpacity="0.22"
+      />
+      <path
+        d="M21.2 11.5L22.8 9.4L24.4 11.5L22.8 13.6Z"
+        stroke={stroke}
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+        fill={stroke}
+        fillOpacity="0.22"
+      />
+
+      {/* Center Thirumangalyam (arch top + classic 3-pronged base) */}
+      <path
+        d="M15.1 14.5V10.6C15.1 8.8 16.4 7.8 18 7.8C19.6 7.8 20.9 8.8 20.9 10.6V14.5L21.3 19.3C21.3 19.7 20.7 19.9 20.4 19.5L19.1 16.1L18.4 19.9C18.3 20.4 17.7 20.4 17.6 19.9L16.9 16.1L15.6 19.5C15.3 19.9 14.7 19.7 14.7 19.3L15.1 14.5Z"
+        stroke={stroke}
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+        fill={stroke}
+        fillOpacity="0.2"
+      />
+
+      {/* Inner bar & sacred pottu dot on the Thirumangalyam */}
+      <path d="M15.5 13.5H20.5" stroke={accent} strokeWidth="0.85" strokeLinecap="round" />
+      <circle cx="18" cy="10.8" r="0.95" fill={accent} />
     </svg>
   );
 }

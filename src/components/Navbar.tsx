@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import type { PageRoute } from '../types';
 import { BUSINESS, buildWhatsAppLink } from '../data/business';
-import { ThaaliEmblem } from './TamilMotifs';
 import { useLanguage } from '../i18n';
 
 interface NavbarProps {
@@ -58,22 +57,19 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
             : 'border-b border-[#244C3A]/10 bg-[#FFFDF5]/95 text-[#244C3A] backdrop-blur-md'
         }`}
       >
-        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-8 px-5 sm:px-8">
-          {/* Zone 1: Brand wordmark + connected thaali emblem */}
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-5 sm:gap-8 sm:px-8">
+          {/* Zone 1: Brand logo */}
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:rounded"
             aria-label={`${BUSINESS.name} ${t('Home')}`}
           >
-            <ThaaliEmblem
-              className="h-6 w-9 shrink-0"
-              stroke={isHeroOverlay ? '#E8DDC8' : '#C5A46D'}
-              accent={isHeroOverlay ? '#FFFDF5' : '#244C3A'}
+            <img
+              src="https://ik.imagekit.io/vpurusibct/senthur_events_og_logo.jpeg"
+              alt={BUSINESS.name}
+              className="h-14 w-[clamp(7.5rem,38vw,13.75rem)] shrink-0 rounded-lg object-contain"
             />
-            <span className="font-display text-2xl font-semibold tracking-tight whitespace-nowrap shrink-0">
-              {BUSINESS.name}
-            </span>
           </button>
 
           {/* Zone 2: Clean single-line navigation links */}
@@ -170,10 +166,11 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
               aria-label={t('Mobile Navigation')}
             >
               <div className="flex items-center justify-between border-b border-[#244C3A]/10 pb-5">
-                <span className="flex items-center gap-2">
-                  <ThaaliEmblem className="h-5 w-8" stroke="#C5A46D" accent="#244C3A" />
-                  <span className="font-display text-2xl font-semibold">{BUSINESS.name}</span>
-                </span>
+                <img
+                  src="https://ik.imagekit.io/vpurusibct/senthur_events_og_logo.jpeg"
+                  alt={BUSINESS.name}
+                  className="h-14 w-[clamp(8rem,55vw,14rem)] rounded-lg object-contain"
+                />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
