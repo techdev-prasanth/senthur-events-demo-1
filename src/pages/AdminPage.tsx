@@ -8,11 +8,13 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { TIME_SLOTS } from '../data/business';
+import { EVENT_TYPES, TIME_SLOTS } from '../data/business';
 import {
   deleteAdminDateOverride,
+  fetchDateAvailability,
   fetchAdminAuthState,
   fetchAdminDashboard,
+  fetchMonthAvailability,
   loginAdmin,
   logoutAdmin,
   saveAdminDateOverride,
@@ -20,13 +22,19 @@ import {
   updateAdminBooking,
   updateAdminConfig,
   updateAdminInquiryStatus,
+  updateAdminSlots,
 } from '../services/api';
 import type {
   AdminDashboardData,
   BookingMode,
   BookingStatus,
+  DayAvailabilityDetail,
+  DayAvailabilitySummary,
+  EventType,
+  EventSlotSetting,
   TimeSlotId,
 } from '../types';
+import { AvailabilityCalendar } from '../components/AvailabilityCalendar';
 
 type AdminTab = 'bookings' | 'availability' | 'inquiries';
 
@@ -45,8 +53,22 @@ export function AdminPage() {
   const [dashboard, setDashboard] = useState<AdminDashboardData | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>('bookings');
   const [statusFilter, setStatusFilter] = useState<'all' | BookingStatus>('all');
+  const [bookingDateFilter, setBookingDateFilter] = useState('');
+  const [bookingEventFilter, setBookingEventFilter] = useState<'all' | EventType>('all');
+  const [bookingSearch, setBookingSearch] = useState('');
   const [dashError, setDashError] = useState('');
   const [dashMessage, setDashMessage] = useState('');
+  const [availabilityMonth, setAvailabilityMonth] = useState(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 7)
+  );
+  const [availabilitySelectedDate, setAvailabilitySelectedDate] = useState(() =>
+    new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  );
+  const [availabilityDays, setAvailabilityDays] = useState<DayAvailabilitySummary[]>([]);
+  const [availabilityDetail, setAvailabilityDetail] = useState<DayAvailabilityDetail | null>(null);
+  const [availabilityError, setAvailabilityError] = useState('');
+  const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [availabilityRefresh, setAvailabilityRefresh] = useState(0);
 
   // Date override editor
   const [ruleDate, setRuleDate] = useState(() =>
@@ -61,6 +83,8 @@ export function AdminPage() {
   // Global config editor
   const [defaultMode, setDefaultMode] = useState<BookingMode>('multi_slot');
   const [defaultCapacity, setDefaultCapacity] = useState(1);
+  const [pendingReservationMinutes, setPendingReservationMinutes] = useState(15);
+  const [slotSettings, setSlotSettings] = useState<EventSlotSetting[]>([]);
 
   const loadDashboard = useCallback(async (activeToken: string) => {
     setDashError('');
@@ -69,6 +93,8 @@ export function AdminPage() {
       setDashboard(data);
       setDefaultMode(data.config.defaultMode);
       setDefaultCapacity(data.config.defaultDailyCapacity);
+      setPendingReservationMinutes(data.config.pendingReservationMinutes);
+      setSlotSettings(data.slots);
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Unable to load dashboard.');
       if (err instanceof Error && err.message.toLowerCase().includes('sign-in')) {
@@ -102,6 +128,46 @@ export function AdminPage() {
       void loadDashboard(token);
     }
   }, [token, loadDashboard]);
+
+  useEffect(() => {
+    let active = true;
+    setAvailabilityLoading(true);
+    fetchMonthAvailability(availabilityMonth)
+      .then((result) => {
+        if (active) {
+          setAvailabilityDays(result.days);
+          setAvailabilityError('');
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setAvailabilityError(err instanceof Error ? err.message : 'Unable to load availability.');
+        }
+      })
+      .finally(() => {
+        if (active) setAvailabilityLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [availabilityMonth, availabilityRefresh]);
+
+  useEffect(() => {
+    let active = true;
+    fetchDateAvailability(availabilitySelectedDate)
+      .then((detail) => {
+        if (active) setAvailabilityDetail(detail);
+      })
+      .catch((err) => {
+        if (active) {
+          setAvailabilityDetail(null);
+          setAvailabilityError(err instanceof Error ? err.message : 'Unable to load date slots.');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [availabilitySelectedDate, availabilityRefresh]);
 
   const handleSetupSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -158,6 +224,7 @@ export function AdminPage() {
     try {
       await updateAdminBooking(token, id, { status, adminNote });
       setDashMessage(`Booking updated to ${status}.`);
+      setAvailabilityRefresh((version) => version + 1);
       await loadDashboard(token);
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Could not update booking.');
@@ -173,11 +240,28 @@ export function AdminPage() {
       await updateAdminConfig(token, {
         defaultMode,
         defaultDailyCapacity: defaultCapacity,
+        pendingReservationMinutes,
       });
       setDashMessage('Default slot rules saved.');
+      setAvailabilityRefresh((version) => version + 1);
       await loadDashboard(token);
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Could not save default rules.');
+    }
+  };
+
+  const handleSaveSlotSettings = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setDashError('');
+    setDashMessage('');
+    try {
+      await updateAdminSlots(token, slotSettings);
+      setDashMessage('Event slot labels and timings saved.');
+      setAvailabilityRefresh((version) => version + 1);
+      await loadDashboard(token);
+    } catch (err) {
+      setDashError(err instanceof Error ? err.message : 'Could not save event slot settings.');
     }
   };
 
@@ -196,6 +280,7 @@ export function AdminPage() {
         publicNote: ruleNote.trim(),
       });
       setDashMessage(`Availability rule saved for ${ruleDate}.`);
+      setAvailabilityRefresh((version) => version + 1);
       await loadDashboard(token);
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Could not save date rule.');
@@ -209,6 +294,7 @@ export function AdminPage() {
     try {
       await deleteAdminDateOverride(token, date);
       setDashMessage(`Cleared override for ${date}.`);
+      setAvailabilityRefresh((version) => version + 1);
       await loadDashboard(token);
     } catch (err) {
       setDashError(err instanceof Error ? err.message : 'Could not remove override.');
@@ -352,10 +438,18 @@ export function AdminPage() {
   }
 
   const bookings = dashboard?.bookings || [];
-  const filteredBookings =
-    statusFilter === 'all'
-      ? bookings
-      : bookings.filter((b) => b.status === statusFilter);
+  const filteredBookings = bookings.filter((booking) => {
+    const search = bookingSearch.trim().toLowerCase();
+    return (
+      (statusFilter === 'all' || booking.status === statusFilter) &&
+      (!bookingDateFilter || booking.eventDate === bookingDateFilter) &&
+      (bookingEventFilter === 'all' || booking.eventType === bookingEventFilter) &&
+      (!search ||
+        [booking.fullName, booking.phone, booking.referenceCode].some((value) =>
+          value.toLowerCase().includes(search)
+        ))
+    );
+  });
 
   return (
     <main className="min-h-screen bg-[#FFFDF5] pt-24 pb-20">
@@ -465,8 +559,40 @@ export function AdminPage() {
         {/* Bookings Tab */}
         {activeTab === 'bookings' ? (
           <div className="mt-6">
+            <div className="mb-4 grid gap-3 sm:grid-cols-3">
+              <input
+                type="search"
+                value={bookingSearch}
+                onChange={(e) => setBookingSearch(e.target.value)}
+                placeholder="Search name, phone, or reference"
+                aria-label="Search bookings"
+                className="min-h-11 rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A]"
+              />
+              <input
+                type="date"
+                value={bookingDateFilter}
+                onChange={(e) => setBookingDateFilter(e.target.value)}
+                aria-label="Filter bookings by event date"
+                className="min-h-11 rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A]"
+              />
+              <select
+                value={bookingEventFilter}
+                onChange={(e) =>
+                  setBookingEventFilter(e.target.value === 'all' ? 'all' : (e.target.value as EventType))
+                }
+                aria-label="Filter bookings by event type"
+                className="min-h-11 rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A]"
+              >
+                <option value="all">All event types</option>
+                {EVENT_TYPES.map((eventType) => (
+                  <option key={eventType} value={eventType}>
+                    {eventType}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="mb-5 flex flex-wrap items-center gap-2">
-              {(['all', 'pending', 'confirmed', 'cancelled', 'unavailable'] as const).map(
+              {(['all', 'pending', 'confirmed', 'rejected', 'cancelled', 'unavailable'] as const).map(
                 (st) => (
                   <button
                     key={st}
@@ -521,6 +647,16 @@ export function AdminPage() {
                             Note: {b.message}
                           </p>
                         ) : null}
+                        {dashboard?.bookingHistory.some((entry) => entry.bookingId === b.id) ? (
+                          <div className="mt-3 border-t border-[#244C3A]/10 pt-2 text-xs text-[#49382C]/75">
+                            <span className="font-medium">Status history: </span>
+                            {dashboard.bookingHistory
+                              .filter((entry) => entry.bookingId === b.id)
+                              .sort((a, b) => a.changedAt.localeCompare(b.changedAt))
+                              .map((entry) => `${entry.toStatus} · ${new Date(entry.changedAt).toLocaleString()}`)
+                              .join(' → ')}
+                          </div>
+                        ) : null}
                       </div>
 
                       <div className="flex flex-col items-end gap-3">
@@ -528,27 +664,33 @@ export function AdminPage() {
                           {b.status}
                         </span>
                         <div className="flex flex-wrap justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => void handleBookingStatus(b.id, 'confirmed')}
-                            className="rounded-md bg-[#244C3A] px-3.5 py-1.5 text-xs font-medium text-[#FFFDF5] hover:bg-[#1A382A]"
-                          >
-                            Confirm
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleBookingStatus(b.id, 'pending')}
-                            className="rounded-md border border-[#244C3A]/20 px-3.5 py-1.5 text-xs font-medium text-[#244C3A] hover:bg-[#EDF5EE]"
-                          >
-                            Pending
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleBookingStatus(b.id, 'cancelled')}
-                            className="rounded-md border border-red-200 px-3.5 py-1.5 text-xs font-medium text-red-800 hover:bg-red-50"
-                          >
-                            Cancel
-                          </button>
+                          {b.status === 'pending' ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => void handleBookingStatus(b.id, 'confirmed')}
+                                className="rounded-md bg-[#244C3A] px-3.5 py-1.5 text-xs font-medium text-[#FFFDF5] hover:bg-[#1A382A]"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleBookingStatus(b.id, 'rejected')}
+                                className="rounded-md border border-red-200 px-3.5 py-1.5 text-xs font-medium text-red-800 hover:bg-red-50"
+                              >
+                                Reject
+                              </button>
+                            </>
+                          ) : null}
+                          {b.status === 'pending' || b.status === 'confirmed' ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleBookingStatus(b.id, 'cancelled')}
+                              className="rounded-md border border-red-200 px-3.5 py-1.5 text-xs font-medium text-red-800 hover:bg-red-50"
+                            >
+                              Cancel
+                            </button>
+                          ) : null}
                         </div>
                       </div>
                     </div>
@@ -561,7 +703,54 @@ export function AdminPage() {
 
         {/* Availability & Slot Rules Tab */}
         {activeTab === 'availability' ? (
-          <div className="mt-6 grid gap-8 lg:grid-cols-12">
+          <>
+            <div className="mt-6 grid gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-6">
+                <AvailabilityCalendar
+                  monthKey={availabilityMonth}
+                  days={availabilityDays}
+                  selectedDate={availabilitySelectedDate}
+                  loading={availabilityLoading}
+                  onChangeMonth={setAvailabilityMonth}
+                  onSelectDate={setAvailabilitySelectedDate}
+                />
+              </div>
+              <div className="rounded-lg border border-[#244C3A]/12 bg-[#EDF5EE]/55 p-6 lg:col-span-6">
+                <h2 className="font-display text-2xl font-semibold text-[#244C3A]">
+                  Slot Availability · {availabilitySelectedDate}
+                </h2>
+                {availabilityError ? (
+                  <p role="alert" className="mt-3 text-sm text-red-800">
+                    {availabilityError}
+                  </p>
+                ) : null}
+                <div className="mt-5 space-y-3">
+                  {availabilityDetail?.slots.map((slot) => (
+                    <div
+                      key={slot.slotId}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#244C3A]/10 bg-[#FFFDF5] p-4"
+                    >
+                      <div>
+                        <p className="text-sm font-semibold text-[#244C3A]">{slot.label}</p>
+                        <p className="mt-1 text-xs text-[#49382C]/75">{slot.timeRange}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-xs font-semibold uppercase text-[#244C3A]">
+                          {slot.status}
+                        </p>
+                        <p className="mt-1 text-xs text-[#49382C]/75">
+                          {slot.bookedCount} booked · {slot.pendingCount} pending · capacity {slot.capacity}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                  {!availabilityDetail && !availabilityError ? (
+                    <p className="text-sm text-[#49382C]/75">Loading date availability...</p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+            <div className="mt-8 grid gap-8 lg:grid-cols-12">
             {/* Global Default Settings */}
             <form
               onSubmit={handleSaveGlobalConfig}
@@ -607,6 +796,24 @@ export function AdminPage() {
                     max={5}
                     value={defaultCapacity}
                     onChange={(e) => setDefaultCapacity(Number(e.target.value))}
+                    className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A] tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cfg-pending-expiry"
+                    className="mb-1.5 block text-xs font-medium text-[#244C3A]"
+                  >
+                    Pending Reservation Expiry (minutes)
+                  </label>
+                  <input
+                    id="cfg-pending-expiry"
+                    type="number"
+                    min={1}
+                    max={1440}
+                    value={pendingReservationMinutes}
+                    onChange={(e) => setPendingReservationMinutes(Number(e.target.value))}
                     className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3 text-sm text-[#244C3A] tabular-nums"
                   />
                 </div>
@@ -746,6 +953,72 @@ export function AdminPage() {
               </button>
             </form>
 
+            <form
+              onSubmit={handleSaveSlotSettings}
+              className="rounded-lg border border-[#244C3A]/12 bg-[#FFFDF5] p-6 lg:col-span-12"
+            >
+              <h2 className="font-display text-2xl font-semibold text-[#244C3A]">
+                Event Slot Labels &amp; Timings
+              </h2>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {slotSettings.map((slot) => (
+                  <div key={slot.id} className="rounded-md border border-[#244C3A]/10 p-4">
+                    <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#6F9674]">
+                      {slot.id.replace('_', ' ')}
+                    </p>
+                    <label
+                      htmlFor={`slot-label-${slot.id}`}
+                      className="mb-1.5 block text-xs font-medium text-[#244C3A]"
+                    >
+                      Slot label
+                    </label>
+                    <input
+                      id={`slot-label-${slot.id}`}
+                      type="text"
+                      required
+                      maxLength={80}
+                      value={slot.label}
+                      onChange={(e) =>
+                        setSlotSettings((current) =>
+                          current.map((item) =>
+                            item.id === slot.id ? { ...item, label: e.target.value } : item
+                          )
+                        )
+                      }
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 px-3 text-sm text-[#244C3A]"
+                    />
+                    <label
+                      htmlFor={`slot-time-${slot.id}`}
+                      className="mb-1.5 mt-3 block text-xs font-medium text-[#244C3A]"
+                    >
+                      Time range
+                    </label>
+                    <input
+                      id={`slot-time-${slot.id}`}
+                      type="text"
+                      required
+                      maxLength={80}
+                      value={slot.timeRange}
+                      onChange={(e) =>
+                        setSlotSettings((current) =>
+                          current.map((item) =>
+                            item.id === slot.id ? { ...item, timeRange: e.target.value } : item
+                          )
+                        )
+                      }
+                      className="min-h-11 w-full rounded-md border border-[#244C3A]/20 px-3 text-sm text-[#244C3A]"
+                    />
+                  </div>
+                ))}
+              </div>
+              <button
+                type="submit"
+                className="mt-5 min-h-11 rounded-md bg-[#244C3A] px-5 text-sm font-medium text-[#FFFDF5] hover:bg-[#1A382A]"
+              >
+                Save Slot Settings
+              </button>
+            </form>
+
             {/* Saved Overrides Table */}
             <div className="lg:col-span-12">
               <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
@@ -803,7 +1076,8 @@ export function AdminPage() {
                 </div>
               )}
             </div>
-          </div>
+            </div>
+          </>
         ) : null}
 
         {/* Enquiries Tab */}

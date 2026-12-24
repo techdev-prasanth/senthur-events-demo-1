@@ -134,16 +134,18 @@ export function AvailabilityCalendar({
         {days.map((day) => {
           const dayNum = Number(day.date.slice(8, 10));
           const isSelected = selectedDate === day.date;
+          const canSelect = day.availableSlotsCount > 0;
           const meta = statusMeta(day.status);
 
           return (
             <button
               key={day.date}
               type="button"
+              disabled={!canSelect}
               onClick={() => onSelectDate(day.date)}
               aria-pressed={isSelected}
               aria-label={`${day.date}: ${t(meta.label)}`}
-              className={`flex min-h-[54px] flex-col items-center justify-center rounded-md border p-1 transition-all duration-150 sm:min-h-[68px] sm:p-2 ${meta.cellClass} ${
+              className={`flex min-h-[54px] flex-col items-center justify-center rounded-md border p-1 transition-all duration-150 disabled:cursor-not-allowed sm:min-h-[68px] sm:p-2 ${meta.cellClass} ${
                 isSelected ? 'ring-2 ring-[#244C3A] ring-offset-2 ring-offset-[#FFFDF5]' : ''
               }`}
             >
