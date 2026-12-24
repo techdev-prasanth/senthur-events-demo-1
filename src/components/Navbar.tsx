@@ -59,18 +59,20 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
       >
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-5 sm:gap-8 sm:px-8">
           {/* Zone 1: Brand logo */}
-          <button
-            type="button"
-            onClick={() => handleLinkClick('home')}
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:rounded"
-            aria-label={`${BUSINESS.name} ${t('Home')}`}
-          >
-            <img
-              src="https://ik.imagekit.io/vpurusibct/senthur_events_og_logo.jpeg"
-              alt={BUSINESS.name}
-              className="h-14 w-[clamp(7.5rem,38vw,13.75rem)] shrink-0 rounded-lg object-contain"
-            />
-          </button>
+          
+<button
+  type="button"
+  onClick={() => handleLinkClick('home')}
+  className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:rounded"
+  aria-label={`${BUSINESS.name} ${t('Home')}`}
+>
+  <img
+    src="https://ik.imagekit.io/vpurusibct/senthur_events_og_logo.jpeg"
+    alt={BUSINESS.name}
+    className="h-12 w-12 shrink-0 rounded-full object-cover object-center ring-1 ring-[#FFFDF5]/30 sm:h-14 sm:w-14"
+  />
+</button>
+
 
           {/* Zone 2: Clean single-line navigation links */}
           <nav

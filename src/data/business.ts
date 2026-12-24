@@ -3,7 +3,7 @@ import type { EventType, TimeSlotDefinition } from '../types';
 export const BUSINESS = {
   name: 'Senthur Events',
   category: 'Wedding Services & Event Management',
-  tagline: 'Function Ungalodathu, Tension Engalodathu!',
+  tagline: 'Function Ungaluthu, Tension Engalathu!',
   tamilTagline: 'Function உங்களோடது, Tension எங்களோடது!',
   tamilSubtitle: 'உங்கள் திருமணத்தையும் கொண்டாட்டத்தையும் அழகாகத் திட்டமிடுவோம்.',
   phoneDisplay: '+91 95785 47696',

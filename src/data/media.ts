@@ -6,7 +6,7 @@ import type { GalleryCategory } from './business';
  * whenever ready, and update `isActualProject` to `true` for real client photos.
  */
 export const MEDIA_ASSETS = {
-  heroBackground: '/src/assets/images/senthur_wedding_hero.png',
+  heroBackground: 'https://ik.imagekit.io/vpurusibct/senthur_event_asst_3/WhatsApp%20Image%202026-12-20%20at%206.22.26%20PM.jpeg?updatedAt=1798103894893',
   heroEntrance: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_07.jpg',
   mandapStage: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_06.jpg',
   thaamboolam: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_04.jpg',
