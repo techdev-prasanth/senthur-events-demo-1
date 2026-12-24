@@ -16,6 +16,7 @@
   --font-serif: "Lora", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-tamil: "Noto Serif Tamil", "Cormorant Garamond", serif;
+  --font-serif: "Fraunces", "Bodoni Moda", Georgia, serif;
 }
 
 @layer base {

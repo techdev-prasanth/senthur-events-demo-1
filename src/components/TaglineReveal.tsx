@@ -113,15 +113,19 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
           {language === 'ta' ? t('Vanakkam') : t('Welcome')}
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: prefersReducedMotion ? 0.2 : 1.25, duration: 0.55 }}
-          className="font-display mt-3 text-lg text-[#E8DDC8] sm:text-xl"
-        >
-          {language === 'ta' ? BUSINESS.tamilTagline : BUSINESS.tagline}
-        </motion.p>
 
+<motion.p
+  initial={{ opacity: 0, y: 10 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: prefersReducedMotion ? 0.2 : 1.25, duration: 0.55 }}
+  className={`mt-4 max-w-full text-balance break-words leading-tight text-[#E8DDC8] sm:whitespace-nowrap ${
+    language === 'ta'
+      ? 'font-tamil text-[clamp(1.65rem,4.5vw,5rem)] font-bold tracking-normal'
+      : 'font-serif text-[clamp(1.85rem,5.2vw,5.5rem)] font-semibold italic tracking-[-0.02em]'
+  }`}
+>
+  {language === 'ta' ? BUSINESS.tamilTagline : BUSINESS.tagline}
+</motion.p>
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}

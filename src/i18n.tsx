@@ -228,7 +228,7 @@ const TAMIL_TRANSLATIONS: Record<string, string> = {
   'traditional Tamil wedding and launch aesthetics. Verified Senthur Events project photographs can replace them directly in the media catalogue.': 'பாரம்பரிய தமிழ் திருமணம் மற்றும் தொடக்க விழா அலங்காரங்கள். செந்தூர் ஈவென்ட்ஸின் உண்மையான திட்டப் படங்கள் பின்னர் இங்கு சேர்க்கப்படும்.',
   'Project Photo': 'திட்டப் படம்',
   'Traditional Tamil wedding planning, grand shop openings, and authentic event decoration in Erode, Tamil Nadu.': 'தமிழ்நாட்டின் ஈரோட்டில் பாரம்பரிய திருமணத் திட்டமிடல், கடை திறப்பு மற்றும் நிகழ்ச்சி அலங்காரம்.',
-  'Function Ungalodathu, Tension Engalodathu!': 'Function உங்களோடது, டென்ஷன் எங்களோடது!',
+  'Function Ungaluthu, Tension Engaluthu!': 'Function உங்களோடது, டென்ஷன் எங்களோடது!',
   'Your celebration, our responsibility.': 'உங்கள் கொண்டாட்டம், எங்கள் பொறுப்பு.',
   'We will plan your wedding and celebration beautifully.': 'உங்கள் திருமணத்தையும் கொண்டாட்டத்தையும் அழகாகத் திட்டமிடுவோம்.',
   'Call Now': 'இப்போதே அழைக்கவும்',
