@@ -1,25 +1,32 @@
 import 'dotenv/config';
 import express from 'express';
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
 import path from 'node:path';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { fileURLToPath } from 'node:url';
+import {
+  initializeLocalStore,
+  LocalStoreConnection,
+  openLocalStoreConnection,
+} from './localstore/sqlite';
 import { z } from 'zod';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
-const DATA_DIR = path.resolve(__dirname, 'data');
-const STORE_PATH = path.resolve(DATA_DIR, 'senthur-store.json');
-
-// Fail-safe path boundary verification
-if (!STORE_PATH.startsWith(DATA_DIR + path.sep)) {
-  throw new Error('Invalid store path configuration');
-}
+const LOCALSTORE_PATH = path.resolve(
+  __dirname,
+  process.env.LOCALSTORE_PATH?.trim() || 'data/senthur-localstore.db'
+);
+const SCHEMA_PATH = path.resolve(__dirname, 'localstore', 'schema.sql');
+const transactionClient = new AsyncLocalStorage<LocalStoreConnection>();
+let primaryStore: LocalStoreConnection | null = null;
 
 const SESSION_SECRET =
   process.env.SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
+const PENDING_EXPIRED_NOTE = 'Pending reservation expired.';
+let writeQueue: Promise<unknown> = Promise.resolve();
 
 const SLOT_DEFS = [
   { id: 'morning', label: 'Morning Muhurtham', timeRange: '5:00 AM – 11:30 AM' },
@@ -29,8 +36,15 @@ const SLOT_DEFS = [
 ] as const;
 
 type SlotId = (typeof SLOT_DEFS)[number]['id'];
-type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'unavailable';
+type BookingStatus = 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'unavailable';
 type BookingMode = 'multi_slot' | 'exclusive';
+
+interface StoredSlot {
+  id: SlotId;
+  label: string;
+  timeRange: string;
+  enabled: boolean;
+}
 
 interface StoredBooking {
   id: string;
@@ -56,6 +70,7 @@ interface StoredBooking {
   message: string;
   status: BookingStatus;
   adminNote: string;
+  expiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -93,71 +108,303 @@ interface StoreData {
   config: {
     defaultMode: BookingMode;
     defaultDailyCapacity: number;
+    pendingReservationMinutes: number;
   };
+  slots: StoredSlot[];
   adminCredential: StoredAdminCredential | null;
   bookings: StoredBooking[];
   inquiries: StoredInquiry[];
   overrides: Record<string, StoredOverride>;
+  bookingHistory: Array<{
+    id: string;
+    bookingId: string;
+    fromStatus: BookingStatus | null;
+    toStatus: BookingStatus;
+    changedAt: string;
+    changedBy: string;
+  }>;
 }
 
-const DEFAULT_STORE: StoreData = {
-  config: {
-    defaultMode: 'multi_slot',
-    defaultDailyCapacity: 1,
-  },
-  adminCredential: null,
-  bookings: [],
-  inquiries: [],
-  overrides: {},
-};
-
-// Simple async mutex to serialize read-modify-write operations and prevent double bookings
-let mutexQueue: Promise<unknown> = Promise.resolve();
 function withStoreLock<T>(fn: () => Promise<T>): Promise<T> {
-  const next = mutexQueue.then(fn, fn);
-  mutexQueue = next.then(
+  const next = writeQueue.then(async () => {
+    const client = openLocalStoreConnection(LOCALSTORE_PATH);
+    try {
+      client.exec('BEGIN IMMEDIATE');
+      const result = await transactionClient.run(client, fn);
+      client.exec('COMMIT');
+      return result;
+    } catch (error) {
+      try {
+        client.exec('ROLLBACK');
+      } catch {
+        // The transaction may already have rolled back after a connection error.
+      }
+      throw error;
+    } finally {
+      client.close();
+    }
+  });
+  writeQueue = next.then(
     () => undefined,
     () => undefined
   );
   return next;
 }
 
-async function ensureStoreFile(): Promise<StoreData> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    const raw = await fs.readFile(STORE_PATH, 'utf-8');
-    const parsed = JSON.parse(raw) as Partial<StoreData>;
-    return {
-      config: {
-        defaultMode:
-          parsed.config?.defaultMode === 'exclusive' ? 'exclusive' : 'multi_slot',
-        defaultDailyCapacity:
-          typeof parsed.config?.defaultDailyCapacity === 'number' &&
-          parsed.config.defaultDailyCapacity >= 1 &&
-          parsed.config.defaultDailyCapacity <= 5
-            ? Math.floor(parsed.config.defaultDailyCapacity)
-            : 1,
-      },
-      adminCredential: parsed.adminCredential ?? null,
-      bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
-      inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : [],
-      overrides:
-        parsed.overrides && typeof parsed.overrides === 'object' ? parsed.overrides : {},
-    };
-  } catch {
-    await saveStore(DEFAULT_STORE);
-    return structuredClone(DEFAULT_STORE);
+async function expirePendingReservations(): Promise<void> {
+  if (!transactionClient.getStore()) {
+    await withStoreLock(() => expirePendingReservations());
+    return;
+  }
+  const db = transactionClient.getStore();
+  if (!db) throw new Error('Database transaction is unavailable.');
+  const now = new Date().toISOString();
+  const expired = await db.query<{ id: string }>(`
+    UPDATE bookings
+    SET status = 'cancelled',
+        admin_note = CASE
+          WHEN admin_note = '' THEN $1
+          ELSE admin_note || char(10) || $1
+        END,
+        updated_at = $2,
+        reservation_expires_at = NULL
+    WHERE status = 'pending'
+      AND reservation_expires_at IS NOT NULL
+      AND reservation_expires_at <= $2
+    RETURNING id
+  `, [PENDING_EXPIRED_NOTE, now]);
+  for (const booking of expired.rows) {
+    await db.query(
+      `INSERT INTO booking_status_history
+         (id, booking_id, from_status, to_status, changed_at, changed_by)
+       VALUES ($1, $2, 'pending', 'cancelled', $3, 'system')`,
+      [crypto.randomUUID(), booking.id, now]
+    );
   }
 }
 
+async function loadStore(dateRange?: { from: string; to: string }): Promise<StoreData> {
+  const db = transactionClient.getStore() ?? primaryStore;
+  if (!db) throw new Error('Local booking store has not been initialized.');
+  await expirePendingReservations();
+
+  const [
+    configResult,
+    slotResult,
+    adminResult,
+    bookingResult,
+    inquiryResult,
+    overrideResult,
+    historyResult,
+  ] = await Promise.all([
+    db.query<StoreData['config']>(
+      `SELECT default_mode AS "defaultMode",
+              default_daily_capacity AS "defaultDailyCapacity",
+              pending_reservation_minutes AS "pendingReservationMinutes"
+       FROM booking_config WHERE id = 1`
+    ),
+    db.query<StoredSlot>(
+      `SELECT id, label, time_range AS "timeRange", enabled
+       FROM event_slots ORDER BY sort_order`
+    ),
+    dateRange
+      ? Promise.resolve({ rows: [] })
+      : db.query<StoredAdminCredential>(
+          'SELECT salt, password_hash AS hash, created_at AS "createdAt" FROM admin_credentials WHERE id = 1'
+        ),
+    dateRange
+      ? db.query<StoredBooking>(
+          `SELECT id, reference_code AS "referenceCode", full_name AS "fullName",
+                  phone, email, event_type AS "eventType", event_date AS "eventDate",
+                  time_slot AS "timeSlot", COALESCE(alternative_date, '') AS "alternativeDate",
+                  venue, guest_count AS "guestCount", decoration_requirements AS "decorationRequirements",
+                  message, status, admin_note AS "adminNote",
+                  reservation_expires_at AS "expiresAt", created_at AS "createdAt",
+                  updated_at AS "updatedAt"
+           FROM bookings WHERE event_date BETWEEN $1 AND $2 ORDER BY created_at DESC`,
+          [dateRange.from, dateRange.to]
+        )
+      : db.query<StoredBooking>(
+          `SELECT id, reference_code AS "referenceCode", full_name AS "fullName",
+                  phone, email, event_type AS "eventType", event_date AS "eventDate",
+                  time_slot AS "timeSlot", COALESCE(alternative_date, '') AS "alternativeDate",
+                  venue, guest_count AS "guestCount", decoration_requirements AS "decorationRequirements",
+                  message, status, admin_note AS "adminNote",
+                  reservation_expires_at AS "expiresAt", created_at AS "createdAt",
+                  updated_at AS "updatedAt"
+           FROM bookings ORDER BY created_at DESC`
+        ),
+    dateRange
+      ? Promise.resolve({ rows: [] })
+      : db.query<StoredInquiry>(
+      `SELECT id, reference_code AS "referenceCode", full_name AS "fullName",
+              phone, email, event_type AS "eventType",
+              COALESCE(event_date, '') AS "eventDate", venue, message, status,
+              created_at AS "createdAt"
+       FROM contact_inquiries ORDER BY created_at DESC`
+    ),
+      dateRange
+        ? db.query<{
+            date: string;
+            mode: BookingMode;
+            capacity: number;
+            isBlocked: number;
+            blockedSlots: string;
+            publicNote: string;
+          }>(
+            `SELECT event_date AS date, mode, capacity, is_blocked AS "isBlocked",
+                    blocked_slots AS "blockedSlots", public_note AS "publicNote"
+             FROM date_overrides
+             WHERE event_date BETWEEN $1 AND $2 ORDER BY event_date`,
+            [dateRange.from, dateRange.to]
+          )
+        : db.query<{
+            date: string;
+            mode: BookingMode;
+            capacity: number;
+            isBlocked: number;
+            blockedSlots: string;
+            publicNote: string;
+          }>(
+            `SELECT event_date AS date, mode, capacity, is_blocked AS "isBlocked",
+                    blocked_slots AS "blockedSlots", public_note AS "publicNote"
+             FROM date_overrides ORDER BY event_date`
+          ),
+    dateRange
+      ? Promise.resolve({ rows: [] })
+      : db.query<StoreData['bookingHistory'][number]>(
+      `SELECT id, booking_id AS "bookingId", from_status AS "fromStatus",
+              to_status AS "toStatus", changed_at AS "changedAt", changed_by AS "changedBy"
+       FROM booking_status_history ORDER BY changed_at DESC`
+        ),
+  ]);
+  const config = configResult.rows[0];
+  if (!config) throw new Error('Booking configuration is missing from the local store.');
+
+  const overrides: Record<string, StoredOverride> = {};
+  for (const override of overrideResult.rows) {
+    overrides[override.date] = {
+      ...override,
+      isBlocked: Boolean(override.isBlocked),
+      blockedSlots: JSON.parse(override.blockedSlots) as SlotId[],
+    };
+  }
+  const credential = adminResult.rows[0];
+
+  return {
+    config,
+    slots: slotResult.rows.map((slot) => ({ ...slot, enabled: Boolean(slot.enabled) })),
+    adminCredential: credential
+      ? {
+          salt: credential.salt,
+          hash: credential.hash,
+          createdAt: new Date(credential.createdAt).toISOString(),
+        }
+      : null,
+    bookings: bookingResult.rows.map((booking) => ({
+      ...booking,
+      expiresAt: booking.expiresAt ? new Date(booking.expiresAt).toISOString() : null,
+      createdAt: new Date(booking.createdAt).toISOString(),
+      updatedAt: new Date(booking.updatedAt).toISOString(),
+    })),
+    inquiries: inquiryResult.rows.map((inquiry) => ({
+      ...inquiry,
+      createdAt: new Date(inquiry.createdAt).toISOString(),
+    })),
+    overrides,
+    bookingHistory: historyResult.rows.map((history) => ({
+      ...history,
+      changedAt: new Date(history.changedAt).toISOString(),
+    })),
+  };
+}
+
 async function saveStore(data: StoreData): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tempPath = path.resolve(
-    DATA_DIR,
-    `.senthur-store-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.tmp`
+  const db = transactionClient.getStore();
+  if (!db) throw new Error('Booking data writes must run inside a database transaction.');
+
+  await db.query(
+    `UPDATE booking_config
+     SET default_mode = $1, default_daily_capacity = $2, pending_reservation_minutes = $3
+     WHERE id = 1`,
+    [
+      data.config.defaultMode,
+      data.config.defaultDailyCapacity,
+      data.config.pendingReservationMinutes,
+    ]
   );
-  await fs.writeFile(tempPath, JSON.stringify(data, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  await fs.rename(tempPath, STORE_PATH);
+
+  if (data.adminCredential) {
+    await db.query(
+      `INSERT INTO admin_credentials (id, salt, password_hash, created_at)
+       VALUES (1, $1, $2, $3)
+       ON CONFLICT (id) DO UPDATE SET
+         salt = EXCLUDED.salt, password_hash = EXCLUDED.password_hash,
+         created_at = EXCLUDED.created_at`,
+      [data.adminCredential.salt, data.adminCredential.hash, data.adminCredential.createdAt]
+    );
+  }
+
+  for (const booking of data.bookings) {
+    await db.query(
+      `INSERT INTO bookings (
+         id, reference_code, full_name, phone, email, event_type, event_date, time_slot,
+         alternative_date, venue, guest_count, decoration_requirements, message, status,
+         admin_note, reservation_expires_at, created_at, updated_at
+       ) VALUES (
+         $1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), $10, $11, $12, $13, $14,
+         $15, $16, $17, $18
+       )
+       ON CONFLICT (id) DO UPDATE SET
+         full_name = EXCLUDED.full_name, phone = EXCLUDED.phone, email = EXCLUDED.email,
+         event_type = EXCLUDED.event_type, event_date = EXCLUDED.event_date,
+         time_slot = EXCLUDED.time_slot, alternative_date = EXCLUDED.alternative_date,
+         venue = EXCLUDED.venue, guest_count = EXCLUDED.guest_count,
+         decoration_requirements = EXCLUDED.decoration_requirements, message = EXCLUDED.message,
+         status = EXCLUDED.status, admin_note = EXCLUDED.admin_note,
+         reservation_expires_at = EXCLUDED.reservation_expires_at,
+         updated_at = EXCLUDED.updated_at`,
+      [
+        booking.id, booking.referenceCode, booking.fullName, booking.phone, booking.email,
+        booking.eventType, booking.eventDate, booking.timeSlot, booking.alternativeDate,
+        booking.venue, booking.guestCount, booking.decorationRequirements, booking.message,
+        booking.status, booking.adminNote, booking.expiresAt, booking.createdAt, booking.updatedAt,
+      ]
+    );
+  }
+
+  for (const inquiry of data.inquiries) {
+    await db.query(
+      `INSERT INTO contact_inquiries (
+         id, reference_code, full_name, phone, email, event_type, event_date,
+         venue, message, status, created_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, NULLIF($7, ''), $8, $9, $10, $11)
+       ON CONFLICT (id) DO UPDATE SET
+         full_name = EXCLUDED.full_name, phone = EXCLUDED.phone, email = EXCLUDED.email,
+         event_type = EXCLUDED.event_type, event_date = EXCLUDED.event_date,
+         venue = EXCLUDED.venue, message = EXCLUDED.message, status = EXCLUDED.status`,
+      [
+        inquiry.id, inquiry.referenceCode, inquiry.fullName, inquiry.phone, inquiry.email,
+        inquiry.eventType, inquiry.eventDate, inquiry.venue, inquiry.message, inquiry.status,
+        inquiry.createdAt,
+      ]
+    );
+  }
+
+  for (const override of Object.values(data.overrides)) {
+    await db.query(
+      `INSERT INTO date_overrides (
+         event_date, mode, capacity, is_blocked, blocked_slots, public_note
+       ) VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (event_date) DO UPDATE SET
+         mode = EXCLUDED.mode, capacity = EXCLUDED.capacity, is_blocked = EXCLUDED.is_blocked,
+         blocked_slots = EXCLUDED.blocked_slots, public_note = EXCLUDED.public_note`,
+      [
+        override.date, override.mode, override.capacity,         override.isBlocked ? 1 : 0,
+        JSON.stringify(override.blockedSlots), override.publicNote,
+      ]
+    );
+  }
 }
 
 // --- Password Hashing & Token Utilities ---
@@ -298,7 +545,10 @@ function computeDayAvailability(store: StoreData, date: string) {
 
   const isPast = date < getTodayDateString();
   const dayBookings = store.bookings.filter(
-    (b) => b.eventDate === date && b.status !== 'cancelled'
+    (b) =>
+      b.eventDate === date &&
+      b.status !== 'cancelled' &&
+      b.status !== 'rejected'
   );
 
   const confirmedFullDay = dayBookings.some(
@@ -312,7 +562,7 @@ function computeDayAvailability(store: StoreData, date: string) {
   const pendingExclusive =
     mode === 'exclusive' && dayBookings.some((b) => b.status === 'pending');
 
-  const slots = SLOT_DEFS.map((def) => {
+  const slots = store.slots.filter((slot) => slot.enabled).map((def) => {
     const slotBookings = dayBookings.filter((b) => b.timeSlot === def.id);
     const bookedCount = slotBookings.filter((b) => b.status === 'confirmed').length;
     const pendingCount = slotBookings.filter((b) => b.status === 'pending').length;
@@ -350,8 +600,7 @@ function computeDayAvailability(store: StoreData, date: string) {
     };
   });
 
-  const nonFullSlots = slots.filter((s) => s.slotId !== 'full_day');
-  const availableSlotsCount = nonFullSlots.filter((s) => s.status === 'available').length;
+  const availableSlotsCount = slots.filter((s) => s.status === 'available').length;
   const totalBooked = dayBookings.filter((b) => b.status === 'confirmed').length;
   const totalPending = dayBookings.filter((b) => b.status === 'pending').length;
 
@@ -360,14 +609,19 @@ function computeDayAvailability(store: StoreData, date: string) {
     dayStatus = 'unavailable';
   } else if (confirmedFullDay || confirmedExclusive) {
     dayStatus = 'booked';
-  } else if (nonFullSlots.every((s) => s.status === 'booked')) {
-    dayStatus = 'booked';
-  } else if (nonFullSlots.every((s) => s.status === 'unavailable')) {
-    dayStatus = 'unavailable';
-  } else if (availableSlotsCount === 0 && nonFullSlots.some((s) => s.status === 'pending')) {
+  } else if (availableSlotsCount === 0 && slots.some((s) => s.status === 'pending')) {
     dayStatus = 'pending';
-  } else if (totalBooked > 0 || totalPending > 0 || blockedSlots.length > 0) {
-    dayStatus = availableSlotsCount > 0 ? 'partial' : 'pending';
+  } else if (availableSlotsCount === 0 && slots.some((s) => s.status === 'booked')) {
+    dayStatus = 'booked';
+  } else if (availableSlotsCount === 0) {
+    dayStatus = 'unavailable';
+  } else if (
+    totalBooked > 0 ||
+    totalPending > 0 ||
+    blockedSlots.length > 0 ||
+    slots.some((s) => s.status !== 'available')
+  ) {
+    dayStatus = 'partial';
   }
 
   return {
@@ -447,7 +701,7 @@ const inquirySchema = z.object({
 });
 
 const adminBookingPatchSchema = z.object({
-  status: z.enum(['pending', 'confirmed', 'cancelled', 'unavailable']).optional(),
+  status: z.enum(['pending', 'confirmed', 'rejected', 'cancelled', 'unavailable']).optional(),
   adminNote: z.string().trim().max(500).optional(),
 });
 
@@ -463,7 +717,18 @@ const dateOverrideSchema = z.object({
 const configUpdateSchema = z.object({
   defaultMode: z.enum(['multi_slot', 'exclusive']),
   defaultDailyCapacity: z.coerce.number().int().min(1).max(5),
+  pendingReservationMinutes: z.coerce.number().int().min(1).max(1440),
 });
+
+const slotSettingsSchema = z
+  .array(
+    z.object({
+      id: z.enum(['morning', 'afternoon', 'evening', 'full_day']),
+      label: z.string().trim().min(2).max(80),
+      timeRange: z.string().trim().min(2).max(80),
+    })
+  )
+  .length(SLOT_DEFS.length);
 
 // --- Express App ---
 const app = express();
@@ -485,8 +750,15 @@ function requireAdmin(
 }
 
 // Health check
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true });
+app.get('/api/health', async (_req, res) => {
+  try {
+    if (!primaryStore) throw new Error('Local booking store has not been initialized.');
+    primaryStore.query('SELECT 1');
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('Local store health check failed:', error);
+    res.status(503).json({ ok: false, error: 'Booking store is unavailable.' });
+  }
 });
 
 // Public monthly availability (NO PII)
@@ -503,8 +775,10 @@ app.get('/api/availability', async (req, res) => {
   }
 
   try {
-    const store = await ensureStoreFile();
     const daysInMonth = new Date(Date.UTC(year, monthNum, 0)).getUTCDate();
+    const firstDate = `${month}-01`;
+    const lastDate = `${month}-${String(daysInMonth).padStart(2, '0')}`;
+    const store = await loadStore({ from: firstDate, to: lastDate });
     const days = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${year}-${String(monthNum).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -541,7 +815,7 @@ app.get('/api/availability/date', async (req, res) => {
     return;
   }
   try {
-    const store = await ensureStoreFile();
+    const store = await loadStore({ from: date, to: date });
     res.json(computeDayAvailability(store, date));
   } catch (err) {
     console.error('Error reading date availability:', err);
@@ -572,10 +846,14 @@ app.post('/api/bookings', async (req, res) => {
     res.status(400).json({ error: 'Please select today or a future date.' });
     return;
   }
+  if (input.alternativeDate && input.alternativeDate < getTodayDateString()) {
+    res.status(400).json({ error: 'Please select a future alternative date.' });
+    return;
+  }
 
   try {
     const result = await withStoreLock(async () => {
-      const store = await ensureStoreFile();
+      const store = await loadStore({ from: input.eventDate, to: input.eventDate });
       const dayDetail = computeDayAvailability(store, input.eventDate);
       const selectedSlot = dayDetail.slots.find((s) => s.slotId === input.timeSlot);
 
@@ -592,6 +870,7 @@ app.post('/api/bookings', async (req, res) => {
           b.eventDate === input.eventDate &&
           b.timeSlot === input.timeSlot &&
           b.status !== 'cancelled' &&
+          b.status !== 'rejected' &&
           normalizePhone(b.phone) === normPhone
       );
       if (duplicate) {
@@ -627,12 +906,23 @@ app.post('/api/bookings', async (req, res) => {
         message: input.message || '',
         status: 'pending',
         adminNote: '',
+        expiresAt: new Date(
+          Date.now() + store.config.pendingReservationMinutes * 60 * 1000
+        ).toISOString(),
         createdAt: nowIso,
         updatedAt: nowIso,
       };
 
       store.bookings.unshift(booking);
       await saveStore(store);
+      const db = transactionClient.getStore();
+      if (!db) throw new Error('Database transaction is unavailable.');
+      await db.query(
+        `INSERT INTO booking_status_history
+           (id, booking_id, from_status, to_status, changed_at, changed_by)
+         VALUES ($1, $2, NULL, 'pending', $3, 'customer')`,
+        [crypto.randomUUID(), booking.id, nowIso]
+      );
 
       return {
         ok: true as const,
@@ -679,23 +969,45 @@ app.get('/api/bookings/status', async (req, res) => {
   }
 
   try {
-    const store = await ensureStoreFile();
-    const found = store.bookings.find(
-      (b) => b.referenceCode.toUpperCase() === ref && normalizePhone(b.phone) === phone
+    await expirePendingReservations();
+    const result = primaryStore?.query<{
+      referenceCode: string;
+      eventType: string;
+      eventDate: string;
+      status: BookingStatus;
+      createdAt: string;
+      updatedAt: string;
+      slotLabel: string;
+      timeRange: string;
+      phone: string;
+    }>(
+      `SELECT b.reference_code AS referenceCode, b.event_type AS eventType,
+              b.event_date AS eventDate, b.status,
+              b.created_at AS "createdAt", b.updated_at AS "updatedAt",
+              b.phone, s.label AS slotLabel, s.time_range AS timeRange
+       FROM bookings b
+       LEFT JOIN event_slots s ON s.id = b.time_slot
+       WHERE upper(b.reference_code) = $1
+       LIMIT 1`,
+      [ref]
     );
-    if (!found) {
+    if (!result) throw new Error('Local booking store has not been initialized.');
+    const found = result.rows[0];
+    if (!found || normalizePhone(found.phone) !== phone) {
       res.status(404).json({ error: 'No booking found matching that reference code and phone number.' });
       return;
     }
-    const slotDef = SLOT_DEFS.find((s) => s.id === found.timeSlot);
+    if (!found.slotLabel || !found.timeRange) {
+      throw new Error('Booking references an event slot that is not configured.');
+    }
     res.json({
       referenceCode: found.referenceCode,
       eventType: found.eventType,
       eventDate: found.eventDate,
-      timeSlotLabel: slotDef ? `${slotDef.label} (${slotDef.timeRange})` : found.timeSlot,
+      timeSlotLabel: `${found.slotLabel} (${found.timeRange})`,
       status: found.status,
-      createdAt: found.createdAt,
-      updatedAt: found.updatedAt,
+      createdAt: new Date(found.createdAt).toISOString(),
+      updatedAt: new Date(found.updatedAt).toISOString(),
     });
   } catch (err) {
     console.error('Error checking booking status:', err);
@@ -722,7 +1034,7 @@ app.post('/api/inquiries', async (req, res) => {
   const input = parsed.data;
   try {
     const refCode = await withStoreLock(async () => {
-      const store = await ensureStoreFile();
+      const store = await loadStore();
       const today = getTodayDateString();
       const referenceCode = generateReferenceCode('INQ', today);
       const inquiry: StoredInquiry = {
@@ -756,7 +1068,7 @@ app.post('/api/inquiries', async (req, res) => {
 // --- Admin Authentication Routes ---
 app.get('/api/admin/auth-state', async (req, res) => {
   try {
-    const store = await ensureStoreFile();
+    const store = await loadStore();
     const envOverride = Boolean(getEnvAdminPasscode());
     const configured = envOverride || Boolean(store.adminCredential);
     const verified = verifyAdminToken(extractBearerToken(req));
@@ -787,7 +1099,7 @@ app.post('/api/admin/setup', async (req, res) => {
           error: 'An admin passcode is already configured in server environment secrets.',
         };
       }
-      const store = await ensureStoreFile();
+      const store = await loadStore();
       if (store.adminCredential) {
         return {
           ok: false as const,
@@ -831,7 +1143,7 @@ app.post('/api/admin/login', async (req, res) => {
 
   try {
     const envPasscode = getEnvAdminPasscode();
-    const store = await ensureStoreFile();
+    const store = await loadStore();
     let valid = false;
 
     if (envPasscode) {
@@ -866,10 +1178,12 @@ app.post('/api/admin/logout', (req, res) => {
 // --- Protected Admin Management Routes ---
 app.get('/api/admin/dashboard', requireAdmin, async (_req, res) => {
   try {
-    const store = await ensureStoreFile();
+    const store = await loadStore();
     res.json({
       config: store.config,
       bookings: store.bookings,
+      bookingHistory: store.bookingHistory,
+      slots: store.slots.map(({ id, label, timeRange }) => ({ id, label, timeRange })),
       inquiries: store.inquiries,
       overrides: Object.values(store.overrides).sort((a, b) => a.date.localeCompare(b.date)),
     });
@@ -888,13 +1202,28 @@ app.patch('/api/admin/bookings/:id', requireAdmin, async (req, res) => {
 
   try {
     const result = await withStoreLock(async () => {
-      const store = await ensureStoreFile();
+      const store = await loadStore();
       const target = store.bookings.find((b) => b.id === req.params.id);
       if (!target) {
         return { ok: false as const, status: 404, error: 'Booking not found.' };
       }
 
-      if (parsed.data.status === 'confirmed' && target.status !== 'confirmed') {
+      const nextStatus = parsed.data.status;
+      const allowedTransition =
+        !nextStatus ||
+        nextStatus === target.status ||
+        (target.status === 'pending' &&
+          ['confirmed', 'rejected', 'cancelled'].includes(nextStatus)) ||
+        (target.status === 'confirmed' && nextStatus === 'cancelled');
+      if (!allowedTransition) {
+        return {
+          ok: false as const,
+          status: 409,
+          error: `A ${target.status} booking cannot be changed to ${nextStatus}.`,
+        };
+      }
+
+      if (nextStatus === 'confirmed' && target.status !== 'confirmed') {
         const override = store.overrides[target.eventDate];
         const mode: BookingMode = override?.mode ?? store.config.defaultMode;
         const capacity = override?.capacity ?? store.config.defaultDailyCapacity;
@@ -907,51 +1236,61 @@ app.patch('/api/admin/bookings/:id', requireAdmin, async (req, res) => {
           };
         }
 
-        const otherConfirmed = store.bookings.filter(
+        const otherReservations = store.bookings.filter(
           (b) =>
             b.id !== target.id &&
             b.eventDate === target.eventDate &&
-            b.status === 'confirmed'
+            (b.status === 'confirmed' || b.status === 'pending')
         );
 
-        if (
-          mode === 'exclusive' &&
-          otherConfirmed.length > 0
-        ) {
+        if (mode === 'exclusive' && otherReservations.length > 0) {
           return {
             ok: false as const,
             status: 409,
-            error: 'Another booking is already confirmed on this exclusive full-day date.',
+            error: 'Another reservation exists on this exclusive date.',
           };
         }
-        if (target.timeSlot === 'full_day' && otherConfirmed.length > 0) {
+        if (target.timeSlot === 'full_day' && otherReservations.length > 0) {
           return {
             ok: false as const,
             status: 409,
-            error: 'Another slot is already confirmed on this date, so Full Day cannot be confirmed.',
+            error: 'Another slot is reserved on this date, so Full Day cannot be confirmed.',
           };
         }
-        if (otherConfirmed.some((b) => b.timeSlot === 'full_day')) {
+        if (otherReservations.some((b) => b.timeSlot === 'full_day')) {
           return {
             ok: false as const,
             status: 409,
-            error: 'A Full Day Exclusive booking is already confirmed for this date.',
+            error: 'A Full Day Exclusive reservation already exists for this date.',
           };
         }
-        const sameSlotConfirmed = otherConfirmed.filter(
+        const sameSlotReservations = otherReservations.filter(
           (b) => b.timeSlot === target.timeSlot
         ).length;
-        if (sameSlotConfirmed >= capacity) {
+        if (sameSlotReservations >= capacity) {
           return {
             ok: false as const,
             status: 409,
-            error: `Slot capacity (${capacity}) is already filled by confirmed bookings.`,
+            error: `Slot capacity (${capacity}) is already reserved.`,
           };
         }
       }
 
-      if (parsed.data.status) {
-        target.status = parsed.data.status;
+      if (nextStatus) {
+        if (nextStatus !== target.status) {
+          const db = transactionClient.getStore();
+          if (!db) throw new Error('Database transaction is unavailable.');
+          await db.query(
+            `INSERT INTO booking_status_history
+               (id, booking_id, from_status, to_status, changed_at, changed_by)
+             VALUES ($1, $2, $3, $4, $5, 'admin')`,
+            [crypto.randomUUID(), target.id, target.status, nextStatus, new Date().toISOString()]
+          );
+        }
+        target.status = nextStatus;
+        if (nextStatus !== 'pending') {
+          target.expiresAt = null;
+        }
       }
       if (parsed.data.adminNote !== undefined) {
         target.adminNote = parsed.data.adminNote;
@@ -981,7 +1320,7 @@ app.put('/api/admin/availability/date', requireAdmin, async (req, res) => {
 
   try {
     const saved = await withStoreLock(async () => {
-      const store = await ensureStoreFile();
+      const store = await loadStore();
       const override: StoredOverride = {
         date: parsed.data.date,
         mode: parsed.data.mode,
@@ -1010,9 +1349,9 @@ app.delete('/api/admin/availability/date/:date', requireAdmin, async (req, res) 
 
   try {
     await withStoreLock(async () => {
-      const store = await ensureStoreFile();
-      delete store.overrides[date];
-      await saveStore(store);
+      const db = transactionClient.getStore();
+      if (!db) throw new Error('Database transaction is unavailable.');
+      await db.query('DELETE FROM date_overrides WHERE event_date = $1', [date]);
     });
     res.json({ ok: true });
   } catch (err) {
@@ -1030,7 +1369,7 @@ app.put('/api/admin/config', requireAdmin, async (req, res) => {
 
   try {
     const config = await withStoreLock(async () => {
-      const store = await ensureStoreFile();
+      const store = await loadStore();
       store.config = parsed.data;
       await saveStore(store);
       return store.config;
@@ -1039,6 +1378,36 @@ app.put('/api/admin/config', requireAdmin, async (req, res) => {
   } catch (err) {
     console.error('Error updating config:', err);
     res.status(500).json({ error: 'Unable to save default slot rules.' });
+  }
+});
+
+app.put('/api/admin/slots', requireAdmin, async (req, res) => {
+  const parsed = slotSettingsSchema.safeParse(req.body?.slots);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid event slots.' });
+    return;
+  }
+  if (new Set(parsed.data.map((slot) => slot.id)).size !== SLOT_DEFS.length) {
+    res.status(400).json({ error: 'Include each event slot exactly once.' });
+    return;
+  }
+
+  try {
+    const slots = await withStoreLock(async () => {
+      const db = transactionClient.getStore();
+      if (!db) throw new Error('Database transaction is unavailable.');
+      for (const slot of parsed.data) {
+        await db.query(
+          'UPDATE event_slots SET label = $2, time_range = $3 WHERE id = $1',
+          [slot.id, slot.label, slot.timeRange]
+        );
+      }
+      return parsed.data;
+    });
+    res.json({ slots });
+  } catch (err) {
+    console.error('Error updating event slots:', err);
+    res.status(500).json({ error: 'Unable to update event slot settings.' });
   }
 });
 
@@ -1051,7 +1420,7 @@ app.patch('/api/admin/inquiries/:id', requireAdmin, async (req, res) => {
 
   try {
     const result = await withStoreLock(async () => {
-      const store = await ensureStoreFile();
+      const store = await loadStore();
       const target = store.inquiries.find((i) => i.id === req.params.id);
       if (!target) return null;
       target.status = status;
@@ -1071,7 +1440,17 @@ app.patch('/api/admin/inquiries/:id', requireAdmin, async (req, res) => {
 
 // --- Vite Middleware (Dev) or Static Dist (Prod) ---
 async function start() {
-  await ensureStoreFile();
+  if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET?.trim()) {
+    throw new Error('SESSION_SECRET must be configured in production.');
+  }
+  primaryStore = await initializeLocalStore(LOCALSTORE_PATH, SCHEMA_PATH);
+  await loadStore();
+  const expiryTimer = setInterval(() => {
+    void withStoreLock(() => expirePendingReservations()).catch((err) => {
+      console.error('Pending reservation cleanup failed:', err);
+    });
+  }, 60 * 1000);
+  expiryTimer.unref();
 
   if (process.env.NODE_ENV !== 'production') {
     // Serve a WebSocket-free Vite client shim in dev so Vite 8's client does not

@@ -35,7 +35,7 @@ function GarlandArt() {
       />
       {Array.from({ length: 33 }, (_, index) => {
         const x = 20 + index * 36;
-        const y = 8 + (34 * (1 - Math.cos((x * Math.PI) / 120))) / 2;
+        const y = 5 + (71 * (1 - Math.cos((x * Math.PI) / 120))) / 2;
         return (
         <g key={x} transform={`translate(${x} ${y})`}>
           <circle cy="-3" r="3.2" fill={index % 4 === 0 ? '#E59B3C' : '#FFFDF5'} fillOpacity=".9" />
@@ -410,14 +410,14 @@ export function WeddingCelebrationOverlay() {
     [0, 0.18, 0.24, 0.34, 0.4, 1],
     prefersReducedMotion
       ? ['-120%', '-120%', '-120%', '-120%', '-120%', '-120%']
-      : ['-120%', '-120%', '-4%', '-4%', '-120%', '-120%']
+      : ['-120%', '-120%', '22%', '22%', '-120%', '-120%']
   );
   const rightPlateX = useTransform(
     scrollYProgress,
     [0, 0.54, 0.61, 0.72, 0.78, 1],
     prefersReducedMotion
       ? ['120%', '120%', '120%', '120%', '120%', '120%']
-      : ['120%', '120%', '4%', '4%', '120%', '120%']
+      : ['120%', '120%', '-22%', '-22%', '120%', '120%']
   );
   const leftPlateOpacity = useTransform(
     scrollYProgress,
@@ -497,7 +497,7 @@ export function WeddingCelebrationOverlay() {
           rotate: leafSway,
           transformOrigin: '50% 5%',
         }}
-        className="absolute top-[34%] -left-12 h-52 w-28 text-[#6F9674]/40 drop-shadow-[0_8px_8px_rgba(18,38,28,0.18)] sm:-left-8 sm:h-72 sm:w-40"
+        className="absolute top-[34%] -left-16 h-40 w-20 text-[#6F9674]/25 drop-shadow-[0_8px_8px_rgba(18,38,28,0.18)] sm:-left-24 sm:h-72 sm:w-40"
       >
         <VaazhaiMaramArt className="h-full w-full" />
       </motion.div>
@@ -508,20 +508,20 @@ export function WeddingCelebrationOverlay() {
           rotate: leafSway,
           transformOrigin: '50% 5%',
         }}
-        className="absolute top-[46%] -right-12 h-52 w-28 -scale-x-100 text-[#6F9674]/40 drop-shadow-[0_8px_8px_rgba(18,38,28,0.18)] sm:-right-8 sm:h-72 sm:w-40"
+        className="absolute top-[46%] -right-16 h-40 w-20 -scale-x-100 text-[#6F9674]/25 drop-shadow-[0_8px_8px_rgba(18,38,28,0.18)] sm:-right-24 sm:h-72 sm:w-40"
       >
         <VaazhaiMaramArt className="h-full w-full" />
       </motion.div>
 
       <motion.div
         style={{ x: leftPlateX, y: plateFloat, opacity: leftPlateOpacity }}
-        className="absolute top-[57%] -left-3 w-[min(34vw,210px)] drop-shadow-[0_12px_14px_rgba(18,38,28,0.22)] sm:-left-5 sm:w-[min(26vw,270px)]"
+        className="absolute top-[57%] -left-20 w-[min(34vw,160px)] drop-shadow-[0_12px_14px_rgba(18,38,28,0.22)] sm:-left-24 sm:w-[min(26vw,220px)]"
       >
         <ThaamboolamPlate className="w-full" />
       </motion.div>
       <motion.div
         style={{ x: rightPlateX, y: plateFloat, opacity: rightPlateOpacity }}
-        className="absolute top-[66%] -right-3 w-[min(34vw,210px)] drop-shadow-[0_12px_14px_rgba(18,38,28,0.22)] sm:-right-5 sm:w-[min(26vw,270px)]"
+        className="absolute top-[66%] -right-20 w-[min(34vw,160px)] drop-shadow-[0_12px_14px_rgba(18,38,28,0.22)] sm:-right-24 sm:w-[min(26vw,220px)]"
       >
         <ThaamboolamPlate className="w-full" />
       </motion.div>

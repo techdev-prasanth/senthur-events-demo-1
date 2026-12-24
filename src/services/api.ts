@@ -6,6 +6,7 @@ import type {
   DateOverride,
   DayAvailabilityDetail,
   DayAvailabilitySummary,
+  EventSlotSetting,
   EventType,
   PublicBookingStatusLookup,
   TimeSlotId,
@@ -194,6 +195,18 @@ export async function updateAdminConfig(
     method: 'PUT',
     headers: authHeaders(token),
     body: JSON.stringify(config),
+  });
+  return parseJson(res);
+}
+
+export async function updateAdminSlots(
+  token: string,
+  slots: EventSlotSetting[]
+): Promise<{ slots: EventSlotSetting[] }> {
+  const res = await fetch('/api/admin/slots', {
+    method: 'PUT',
+    headers: authHeaders(token),
+    body: JSON.stringify({ slots }),
   });
   return parseJson(res);
 }

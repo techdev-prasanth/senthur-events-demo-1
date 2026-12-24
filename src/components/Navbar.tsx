@@ -59,18 +59,13 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
         }`}
       >
         <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-8 px-5 sm:px-8">
-          {/* Zone 1: Brand wordmark + connected thaali emblem */}
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:rounded"
             aria-label={`${BUSINESS.name} ${t('Home')}`}
           >
-            <ThaaliEmblem
-              className="h-6 w-9 shrink-0"
-              stroke={isHeroOverlay ? '#E8DDC8' : '#C5A46D'}
-              accent={isHeroOverlay ? '#FFFDF5' : '#244C3A'}
-            />
+          
             <span className="font-display text-2xl font-semibold tracking-tight whitespace-nowrap shrink-0">
               {BUSINESS.name}
             </span>

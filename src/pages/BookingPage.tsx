@@ -61,6 +61,9 @@ function slotStatusLabel(status: 'available' | 'pending' | 'booked' | 'unavailab
   }
 }
 
+const UNAVAILABLE_MESSAGE =
+  'Date is Unavailable. Please contact us at +91 9578547696 or send us a message on WhatsApp.';
+
 export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
   const { language, t } = useLanguage();
   const today = getTodayIST();
@@ -75,6 +78,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [dateDetail, setDateDetail] = useState<DayAvailabilityDetail | null>(null);
   const [dateLoading, setDateLoading] = useState(false);
+  const [dateError, setDateError] = useState('');
 
   // Booking form state
   const [fullName, setFullName] = useState('');
@@ -138,6 +142,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
 
   const loadDateDetail = useCallback(async (targetDate: string) => {
     setDateLoading(true);
+    setDateError('');
     try {
       const detail = await fetchDateAvailability(targetDate);
       setDateDetail(detail);
@@ -151,9 +156,12 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
         const firstOpen = detail.slots.find((s) => s.status === 'available');
         return firstOpen ? firstOpen.slotId : '';
       });
-    } catch {
+    } catch (err) {
       setDateDetail(null);
       setTimeSlot('');
+      setDateError(
+        err instanceof Error ? err.message : 'Unable to load slot availability right now.'
+      );
     } finally {
       setDateLoading(false);
     }
@@ -177,29 +185,44 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
       setSubmitError('Please select a preferred event date from the calendar.');
       return;
     }
-    if (!timeSlot) {
-      setSubmitError('Please choose an available time slot for this date.');
+    if (selectedDate < today || (alternativeDate && alternativeDate < today)) {
+      setSubmitError('Please select today or a future event date.');
+      return;
+    }
+    if (
+      !timeSlot ||
+      dateDetail?.slots.find((slot) => slot.slotId === timeSlot)?.status !== 'available'
+    ) {
+      setSubmitError(UNAVAILABLE_MESSAGE);
       return;
     }
     if (fullName.trim().length < 2) {
       setSubmitError('Please enter your full name.');
       return;
     }
-    if (phone.replace(/\D/g, '').length < 10) {
-      setSubmitError('Please enter a valid 10-digit phone number.');
+    const phoneDigits = phone.replace(/\D/g, '').length;
+    if (phoneDigits < 10 || phoneDigits > 15) {
+      setSubmitError('Please enter a valid phone number.');
       return;
     }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (
+      email.trim() &&
+      (email.trim().length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    ) {
       setSubmitError('Please enter a valid email address or leave it blank.');
       return;
     }
-    if (venue.trim().length < 2) {
+    if (venue.trim().length < 2 || venue.trim().length > 200) {
       setSubmitError('Please enter the venue or event location.');
       return;
     }
     const guestsNum = Number(guestCount);
-    if (!Number.isFinite(guestsNum) || guestsNum < 10) {
-      setSubmitError('Please enter an expected guest count of at least 10.');
+    if (!Number.isInteger(guestsNum) || guestsNum < 10 || guestsNum > 10000) {
+      setSubmitError('Please enter a valid expected guest count between 10 and 10,000.');
+      return;
+    }
+    if (decorationRequirements.length > 500 || message.length > 1000) {
+      setSubmitError('Please shorten your decoration requirements or additional message.');
       return;
     }
 
@@ -214,7 +237,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
         timeSlot,
         alternativeDate,
         venue: venue.trim(),
-        guestCount: Math.round(guestsNum),
+        guestCount: guestsNum,
         decorationRequirements: decorationRequirements.trim(),
         message: message.trim(),
         website,
@@ -235,8 +258,12 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
       // Refresh live calendar and slot state immediately
       await Promise.all([loadMonth(monthKey), loadDateDetail(selectedDate)]);
     } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : 'Unable to submit booking request.';
       setSubmitError(
-        err instanceof Error ? err.message : 'Unable to submit booking request.'
+        /unavailable|already|pending|reserved|booked/i.test(errorMessage)
+          ? UNAVAILABLE_MESSAGE
+          : errorMessage
       );
     } finally {
       setSubmitting(false);
@@ -321,6 +348,28 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
               }}
             />
 
+            {dateDetail && !dateDetail.slots.some((slot) => slot.status === 'available') ? (
+              <p
+                role="alert"
+                className="rounded-md border border-[#C5A46D] bg-[#FFFDF5] px-4 py-3 text-sm text-[#49382C]"
+              >
+                Date is Unavailable. Please contact us at{' '}
+                <a className="font-semibold underline" href="tel:+919578547696">
+                  +91 9578547696
+                </a>{' '}
+                or send us a message on{' '}
+                <a
+                  className="font-semibold underline"
+                  href={buildWhatsAppLink(`Vanakkam ${BUSINESS.name}, I would like to enquire about availability for ${selectedDate}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp
+                </a>
+                .
+              </p>
+            ) : null}
+
             {/* Selected Date Slot Detail */}
             <div className="rounded-lg border border-[#244C3A]/12 bg-[#EDF5EE]/55 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -344,6 +393,12 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
               {dateDetail?.publicNote ? (
                 <p className="mt-3 rounded-md bg-[#FFFDF5] px-3.5 py-2.5 text-xs text-[#49382C]">
                   {dateDetail.publicNote}
+                </p>
+              ) : null}
+
+              {dateError ? (
+                <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
+                  {t(dateError)}
                 </p>
               ) : null}
 
@@ -549,6 +604,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       id="book-name"
                       type="text"
                       required
+                      maxLength={100}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={t('Your full name')}
@@ -566,6 +622,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       id="book-phone"
                       type="tel"
                       required
+                      maxLength={20}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
@@ -585,6 +642,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                     <input
                       id="book-email"
                       type="email"
+                      maxLength={120}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t('you@example.com')}
@@ -664,6 +722,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                       id="book-venue"
                       type="text"
                       required
+                      maxLength={200}
                       value={venue}
                       onChange={(e) => setVenue(e.target.value)}
                       placeholder={t('Mandapam name & area')}
@@ -700,6 +759,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                   <input
                     id="book-decor"
                     type="text"
+                    maxLength={500}
                     value={decorationRequirements}
                     onChange={(e) => setDecorationRequirements(e.target.value)}
                     placeholder={t('E.g. Traditional pandhal entrance, mandapam stage, jasmine garlands')}
@@ -717,6 +777,7 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
                   <textarea
                     id="book-message"
                     rows={3}
+                    maxLength={1000}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder={t('Any timings, rituals, or special notes...')}
@@ -735,7 +796,26 @@ export function BookingPage({ prefill, onClearPrefill }: BookingPageProps) {
 
                 {submitError ? (
                   <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
-                    {t(submitError)}
+                    {submitError === UNAVAILABLE_MESSAGE ? (
+                      <>
+                        Date is Unavailable. Please contact us at{' '}
+                        <a className="font-semibold underline" href="tel:+919578547696">
+                          +91 9578547696
+                        </a>{' '}
+                        or send us a message on{' '}
+                        <a
+                          className="font-semibold underline"
+                          href={buildWhatsAppLink(`Vanakkam ${BUSINESS.name}, I would like to enquire about availability for ${selectedDate}.`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          WhatsApp
+                        </a>
+                        .
+                      </>
+                    ) : (
+                      t(submitError)
+                    )}
                   </p>
                 ) : null}
 

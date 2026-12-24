@@ -18,7 +18,12 @@ export type EventType =
   | 'Birthday'
   | 'Other Event';
 
-export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'unavailable';
+export type BookingStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'rejected'
+  | 'cancelled'
+  | 'unavailable';
 
 export type DayAvailabilityStatus =
   | 'available'
@@ -79,8 +84,24 @@ export interface BookingRecord {
   message: string;
   status: BookingStatus;
   adminNote: string;
+  expiresAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface BookingStatusHistory {
+  id: string;
+  bookingId: string;
+  fromStatus: BookingStatus | null;
+  toStatus: BookingStatus;
+  changedAt: string;
+  changedBy: string;
+}
+
+export interface EventSlotSetting {
+  id: TimeSlotId;
+  label: string;
+  timeRange: string;
 }
 
 export interface ContactInquiry {
@@ -109,6 +130,7 @@ export interface DateOverride {
 export interface BookingConfig {
   defaultMode: BookingMode;
   defaultDailyCapacity: number;
+  pendingReservationMinutes: number;
 }
 
 export interface PublicBookingStatusLookup {
@@ -124,6 +146,8 @@ export interface PublicBookingStatusLookup {
 export interface AdminDashboardData {
   config: BookingConfig;
   bookings: BookingRecord[];
+  bookingHistory: BookingStatusHistory[];
+  slots: EventSlotSetting[];
   inquiries: ContactInquiry[];
   overrides: DateOverride[];
 }
