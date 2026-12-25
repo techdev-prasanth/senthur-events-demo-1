@@ -126,7 +126,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 export interface WeddingServiceItem {
   id: string;
   title: string;
-  description: string;
+  // description: string;
   eventType: string;
   image: string;
   alt: string;
@@ -136,17 +136,13 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'complete-wedding-management',
     title: 'Complete Wedding Management',
-    description:
-      'Discuss planning, venue coordination, decoration setup, and on-day event responsibilities tailored to your family schedule.',
-    eventType: 'Wedding',
+eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceCompleteWedding,
     alt: 'Traditional Tamil wedding pandhal entrance with banana leaves and jasmine garlands',
   },
   {
     id: 'stage-mandap-decoration',
     title: 'Wedding Stage & Mandap Decoration',
-    description:
-      'Enquire about carved mandapam styling, woven leaf structures, floral backdrops, brass lamps, and ceremonial seating.',
     eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceStageMandap,
     alt: 'Traditional South Indian wedding mandapam decorated with fresh jasmine and teak pillars',
@@ -154,17 +150,15 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'engagement-decoration',
     title: 'Engagement Decoration',
-    description:
-      'Natural foliage backdrops, fresh floral accents, and calm ivory styling suited to nichayathartham and family gatherings.',
-    eventType: 'Engagement',
+  eventType: 'Engagement',
     image: MEDIA_ASSETS.serviceEngagement,
     alt: 'Traditional thaamboolam platter with betel leaves, turmeric, coconut, and garlands',
   },
   {
     id: 'reception-decoration',
     title: 'Reception Decoration',
-    description:
-      'Evening stage styling, botanical greenery walls, draped fabric, warm lighting, and welcoming seating layouts.',
+    // description:
+    //  'Evening stage styling, botanical greenery walls, draped fabric, warm lighting, and welcoming seating layouts.',
     eventType: 'Reception',
     image: MEDIA_ASSETS.serviceReception,
     alt: 'Botanical evening reception stage with ivory drapes and warm courtyard lighting',
@@ -172,8 +166,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'wedding-entrance-decoration',
     title: 'Wedding Entrance Decoration',
-    description:
-      'Handcrafted pandhal entrances with vaazhai maram, mango-leaf thoranam, jasmine curtains, and brass kuthu vilakku lamps.',
+    //description:
+      //'Handcrafted pandhal entrances with vaazhai maram, mango-leaf thoranam, jasmine curtains, and brass kuthu vilakku lamps.',
     eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceEntrance,
     alt: 'Traditional Tamil wedding walkway lined with banana trees, jasmine, and kolam',
@@ -181,8 +175,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'floral-decoration',
     title: 'Floral Decoration',
-    description:
-      'Fresh jasmine, rose, tuberose, and traditional maalai garland arrangements for ceremonies, arches, and venue accents.',
+   // description:
+     // 'Fresh jasmine, rose, tuberose, and traditional maalai garland arrangements for ceremonies, arches, and venue accents.',
     eventType: 'Traditional Function',
     image: MEDIA_ASSETS.serviceFloral,
     alt: 'Fresh jasmine and pale rose garlands arranged with brass lamp on a banana leaf',
@@ -190,8 +184,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'traditional-tamil-setup',
     title: 'Traditional Tamil Wedding Setup',
-    description:
-      'Culturally rooted arrangements featuring kolam pathways, thaamboolam display trays, brass lamps, and natural greenery.',
+    // description:
+    //   'Culturally rooted arrangements featuring kolam pathways, thaamboolam display trays, brass lamps, and natural greenery.',
     eventType: 'Traditional Function',
     image: MEDIA_ASSETS.serviceTraditionalSetup,
     alt: 'Authentic Tamil Nadu wedding entrance with kolam and banana trees',
@@ -199,8 +193,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'venue-styling',
     title: 'Wedding Venue Styling',
-    description:
-      'Coordinated visual styling across entranceways, dining areas, ceremonial halls, and launch storefronts.',
+    // description:
+    //   'Coordinated visual styling across entranceways, dining areas, ceremonial halls, and launch storefronts.',
     eventType: 'Grand Launch',
     image: MEDIA_ASSETS.serviceVenueStyling,
     alt: 'Venue doorway framed in woven greens, floral garlands, and brass lamp',
