@@ -115,7 +115,7 @@ export function HeroSection({
         className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8"
       >
         <div className="max-w-3xl">
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
@@ -126,7 +126,7 @@ export function HeroSection({
             <span>{t('Celebrations')}</span>
             <span aria-hidden="true" className="text-[#C5A46D]">·</span>
             <span>{t('Grand Events')}</span>
-          </motion.div>
+          </motion.div> */}
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}

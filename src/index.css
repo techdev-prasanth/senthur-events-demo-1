@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+
+
 @theme {
   --color-leaf-light: #C8E6C9;
   --color-leaf-mist: #EDF5EE;

@@ -12,8 +12,8 @@ interface NavbarProps {
 
 const NAV_LINKS: Array<{ label: string; route: PageRoute; sectionId?: string }> = [
   { label: 'Home', route: 'home' },
-  { label: 'Gallery', route: 'gallery' },
   { label: 'Services', route: 'home', sectionId: 'services' },
+  { label: 'Gallery', route: 'home', sectionId: 'gallery' },
   { label: 'About', route: 'about' },
   { label: 'Contact', route: 'contact' },
 ];

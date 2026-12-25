@@ -189,7 +189,7 @@ export function HomePage({
       <WeddingProcessTimeline onStartPlanning={() => onStartBooking({ eventType: 'Wedding' })} />
 
       {/* Section 6: Featured Gallery Preview */}
-      <section className="relative isolate bg-[#EDF5EE]/75 py-20 lg:py-28">
+      <section id="gallery" className="relative isolate scroll-mt-20 bg-[#EDF5EE]/75 py-20 lg:py-28">
         <WeddingSceneOverlay scene="gallery" />
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
@@ -371,7 +371,7 @@ export function HomePage({
       {/* Section 8: Instagram Reels Showcase */}
       <InstagramReelsCarousel />
 
-      {/* Section 9: Why Choose Senthur Events */}
+      {/* Section 9: Why Choose Senthur Events
       <section className="relative isolate bg-[#EDF5EE]/65 py-20 lg:py-28">
         <WeddingSceneOverlay scene="kolam" />
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
@@ -398,6 +398,131 @@ export function HomePage({
                     {t(item.description)}
                   </p>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      </section> */}
+
+        {/* Section 9: Why Choose Senthur Events */}
+      <section className="relative isolate overflow-hidden border-y border-[#D8C5A5]/45 bg-gradient-to-b from-[#FAF7F2] via-[#F5EFE6] to-[#FAF7F2] py-24 text-[#2B211B] lg:py-32">
+        {/* Subtle warm ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+        >
+          <div className="absolute top-1/2 left-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E5C992]/18 blur-[120px]" />
+        </div>
+
+        {/* Slow rotating kolam/mandala watermark */}
+        <motion.svg
+          viewBox="0 0 400 400"
+          aria-hidden="true"
+          animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+          transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 text-[#B8925A]/[0.14]"
+        >
+          <circle
+            cx="200"
+            cy="200"
+            r="182"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="4 8"
+          />
+          <circle
+            cx="200"
+            cy="200"
+            r="146"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.9"
+          />
+          <g stroke="currentColor" strokeWidth="0.9" fill="none">
+            <polygon points="200,32 248,152 368,200 248,248 200,368 152,248 32,200 152,152" />
+            <polygon
+              points="200,66 294,106 334,200 294,294 200,334 106,294 66,200 106,106"
+              opacity="0.7"
+            />
+          </g>
+        </motion.svg>
+
+        <WeddingSceneOverlay scene="kolam" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <SectionHeading
+              eyebrow={t('Tradition Meets Thoughtful Planning')}
+              title={t('Your Vision. Your Traditions. Your Celebration.')}
+              align="center"
+            />
+          </motion.div>
+
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scaleX: 0.7 }}
+            whileInView={{ opacity: 1, scaleX: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="text-[#B8925A]"
+          >
+            <ThaaliDivider className="mt-7" />
+          </motion.div>
+
+          {/* Subtle 3D Hover Cards */}
+          <div
+            className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-4"
+            style={{ perspective: 1100 }}
+          >
+            {WHY_HIGHLIGHTS.map((item, i) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{
+                    delay: i * 0.09,
+                    duration: 0.6,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={
+                    prefersReducedMotion
+                      ? undefined
+                      : { y: -8, rotateX: 4, rotateY: -4 }
+                  }
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="group relative rounded-2xl border border-[#C8A97E]/30 bg-white/75 p-6 shadow-[0_12px_36px_-22px_rgba(43,33,27,0.28)] backdrop-blur-sm transition-all duration-300 hover:border-[#B38849]/65 hover:bg-white/95 hover:shadow-[0_24px_48px_-20px_rgba(122,83,32,0.25)]"
+                >
+                  {/* Animated gold top rule */}
+                  <div className="mb-6 h-px w-full overflow-hidden bg-[#2B211B]/12">
+                    <span className="block h-full w-0 bg-gradient-to-r from-[#B38849] via-[#D8B26E] to-[#B38849] transition-all duration-500 ease-out group-hover:w-full" />
+                  </div>
+
+                  <div
+                    style={
+                      prefersReducedMotion
+                        ? undefined
+                        : { transform: 'translateZ(20px)' }
+                    }
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#C8A97E]/45 bg-[#F7F1E5] text-[#7A5320] shadow-sm transition-transform duration-300 group-hover:scale-105"
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={1.7} />
+                  </div>
+
+                  <h3 className="font-display mt-5 text-2xl font-semibold leading-snug text-[#2B211B]">
+                    {t(item.title)}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#5D4C42]">
+                    {t(item.description)}
+                  </p>
+                </motion.div>
               );
             })}
           </div>

@@ -25,7 +25,7 @@ export function CoreServices({
         <SectionHeading
           eyebrow="What We Do"
           title="From Wedding Plans to Grand Celebrations."
-          description="Three core offerings crafted with authentic Tamil tradition, fresh natural greenery, and dependable coordination."
+          // description="Three core offerings crafted with authentic Tamil tradition, fresh natural greenery, and dependable coordination."
         />
 
         {/* Asymmetric editorial grid giving Wedding Management strongest visual priority */}

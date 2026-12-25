@@ -192,13 +192,13 @@ export function Footer({ onNavigate }: FooterProps) {
             >
               Google Maps
             </a>
-            <button
+            {/* <button
               type="button"
               onClick={() => onNavigate('admin')}
               className="hover:text-[#FFFDF5]"
             >
               {t('Staff Login')}
-            </button>
+            </button> */}
           </div>
         </div>
       </div>

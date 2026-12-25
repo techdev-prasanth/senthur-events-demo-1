@@ -34,7 +34,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
           <SectionHeading
             eyebrow="Your Wedding, Our Responsibility"
             title="Every Detail. One Beautiful Celebration."
-            description="Browse the arrangements you can enquire about for weddings, engagements, receptions, and traditional Tamil functions."
+            // description="Browse the arrangements you can enquire about for weddings, engagements, receptions, and traditional Tamil functions."
           />
 
           <div className="flex shrink-0 items-center gap-2">

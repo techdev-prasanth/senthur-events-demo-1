@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { ThaaliDivider } from './TamilMotifs';
 import { useLanguage } from '../i18n';
@@ -47,76 +48,236 @@ const PROCESS_STAGES = [
   },
 ];
 
+// Deterministic floating petals & gold sparkles so SSR/hydration stays clean
+const FLOATING_ELEMENTS = [
+  { id: 'p1', left: '6%', top: '14%', size: 14, color: '#D94E67', delay: 0, dur: 11, driftX: 26, rotate: 140, shape: 'petal' },
+  { id: 'p2', left: '18%', top: '68%', size: 10, color: '#E5A93C', delay: 1.4, dur: 13, driftX: -22, rotate: -120, shape: 'petal' },
+  { id: 's1', left: '29%', top: '22%', size: 6, color: '#F3D28A', delay: 0.6, dur: 7.5, driftX: 14, rotate: 90, shape: 'sparkle' },
+  { id: 'p3', left: '46%', top: '10%', size: 12, color: '#F5EFE6', delay: 2.1, dur: 12.5, driftX: -28, rotate: 180, shape: 'petal' },
+  { id: 's2', left: '61%', top: '76%', size: 7, color: '#E5A93C', delay: 1.1, dur: 8.5, driftX: 18, rotate: -90, shape: 'sparkle' },
+  { id: 'p4', left: '77%', top: '18%', size: 15, color: '#C83E5B', delay: 0.8, dur: 14, driftX: -30, rotate: -160, shape: 'petal' },
+  { id: 'p5', left: '88%', top: '58%', size: 11, color: '#F3D28A', delay: 2.6, dur: 11.5, driftX: -18, rotate: 130, shape: 'petal' },
+  { id: 's3', left: '93%', top: '28%', size: 6, color: '#FFF3D1', delay: 1.9, dur: 8, driftX: -12, rotate: 180, shape: 'sparkle' },
+] as const;
+
+const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
+
 export function WeddingProcessTimeline({
   onStartPlanning,
 }: WeddingProcessTimelineProps) {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Scroll-linked parallax across the section
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  const bgGlowY = useTransform(scrollYProgress, [0, 1], [-80, 90]);
+  const petalLayerY = useTransform(scrollYProgress, [0, 1], [65, -95]);
+  const headerParallaxY = useTransform(scrollYProgress, [0, 0.5], [24, -18]);
+  const lineScaleX = useTransform(scrollYProgress, [0.15, 0.72], [0, 1]);
 
   return (
-    <section className="relative isolate bg-[#FFFDF5] py-20 lg:py-28">
-      <WeddingSceneOverlay scene="journey" />
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading
-          eyebrow="From First Discussion to the Big Day"
-          title="Your Wedding Journey, Made Simpler."
-          description="Every arrangement is discussed clearly upfront so you know exactly what is offered and what is confirmed for your celebration."
-          align="center"
-        />
+    <section
+      ref={sectionRef}
+      className="relative isolate overflow-hidden bg-gradient-to-b from-[#2B0B16] via-[#3D1020] to-[#230912] py-24 text-[#FFF7EC] lg:py-32"
+    >
+      {/* Parallax Royal Ambient Orbs */}
+      <motion.div
+        style={prefersReducedMotion ? undefined : { y: bgGlowY }}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <div className="absolute -top-24 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-[#C83E5B]/25 blur-[130px]" />
+        <div className="absolute bottom-0 left-[12%] h-[300px] w-[300px] rounded-full bg-[#D8A24A]/20 blur-[110px]" />
+        <div className="absolute top-1/3 right-[8%] h-[280px] w-[280px] rounded-full bg-[#9E2443]/25 blur-[110px]" />
+      </motion.div>
 
-        <ThaaliDivider className="mt-8" />
+      {/* Subtle gold lattice / dot weave */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            'radial-gradient(#E8C170 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      <WeddingSceneOverlay scene="journey" />
+
+      {/* Flying Petals & Gold Sparkles (Parallax + Drift) */}
+      {!prefersReducedMotion && (
+        <motion.div
+          style={{ y: petalLayerY }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          {FLOATING_ELEMENTS.map((el) => (
+            <motion.span
+              key={el.id}
+              style={{
+                left: el.left,
+                top: el.top,
+                width: el.size,
+                height: el.shape === 'petal' ? el.size * 0.72 : el.size,
+                backgroundColor: el.color,
+                boxShadow:
+                  el.shape === 'sparkle'
+                    ? `0 0 12px ${el.color}`
+                    : '0 2px 10px rgba(0,0,0,0.25)',
+                borderRadius:
+                  el.shape === 'petal' ? '999px 0 999px 999px' : '999px',
+              }}
+              className="absolute opacity-75"
+              animate={{
+                y: [-16, 22, -16],
+                x: [0, el.driftX, 0],
+                rotate: [0, el.rotate, 0],
+                opacity: [0.25, 0.85, 0.25],
+              }}
+              transition={{
+                duration: el.dur,
+                delay: el.delay,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          ))}
+        </motion.div>
+      )}
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+        {/* Animated Section Header with Parallax */}
+        <motion.div
+          style={prefersReducedMotion ? undefined : { y: headerParallaxY }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.35 }}
+          transition={{ duration: 0.75, ease: LUXURY_EASE }}
+          className="[&_*]:!text-[#FFF7EC]"
+        >
+          <SectionHeading
+            eyebrow={t('From First Discussion to the Big Day')}
+            title={t('Your Wedding Journey, Made Simpler.')}
+            description={t(
+              'Every arrangement is discussed clearly upfront so you know exactly what is offered and what is confirmed for your celebration.'
+            )}
+            align="center"
+          />
+        </motion.div>
+
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, scaleX: 0.6 }}
+          whileInView={{ opacity: 1, scaleX: 1 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.7, ease: LUXURY_EASE }}
+          className="text-[#E5B85C]"
+        >
+          <ThaaliDivider className="mt-8" />
+        </motion.div>
 
         {/* Connected horizontal timeline on desktop, vertical line on mobile */}
-        <div className="relative mt-14">
+        <div className="relative mt-16">
+          {/* Base gold track */}
           <div
-            className="absolute top-6 right-10 left-10 hidden h-px bg-[#C5A46D]/60 lg:block"
+            className="absolute top-7 right-10 left-10 hidden h-px bg-[#E5B85C]/25 lg:block"
             aria-hidden="true"
           />
-          <div
-            className="absolute top-4 bottom-4 left-6 w-px bg-[#C5A46D]/60 lg:hidden"
+          {/* Scroll-driven glowing gold progress line */}
+          <motion.div
+            style={
+              prefersReducedMotion
+                ? { scaleX: 1, transformOrigin: 'left center' }
+                : { scaleX: lineScaleX, transformOrigin: 'left center' }
+            }
+            className="absolute top-7 right-10 left-10 hidden h-[2px] bg-gradient-to-r from-[#E5B85C] via-[#FFE3A3] to-[#E5B85C] shadow-[0_0_14px_rgba(229,184,92,0.65)] lg:block"
             aria-hidden="true"
           />
 
-          <ol className="grid gap-10 lg:grid-cols-5 lg:gap-6">
+          {/* Mobile vertical line */}
+          <div
+            className="absolute top-5 bottom-5 left-7 w-px bg-gradient-to-b from-[#E5B85C]/70 via-[#E5B85C]/35 to-[#E5B85C]/70 lg:hidden"
+            aria-hidden="true"
+          />
+
+          <ol className="grid gap-10 lg:grid-cols-5 lg:gap-5">
             {PROCESS_STAGES.map((stage, i) => (
               <motion.li
                 key={stage.step}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 34, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{
-                  delay: i * 0.08,
-                  duration: 0.55,
-                  ease: [0.16, 1, 0.3, 1],
+                  delay: i * 0.1,
+                  duration: 0.65,
+                  ease: LUXURY_EASE,
                 }}
-                className="relative pl-16 lg:pl-0 lg:text-center"
+                whileHover={prefersReducedMotion ? undefined : { y: -6 }}
+                className="group relative rounded-2xl border border-[#E5B85C]/20 bg-[#481326]/65 p-5 pl-16 backdrop-blur-md transition-colors duration-300 hover:border-[#F2CE7D]/60 hover:bg-[#57172E]/80 lg:p-5 lg:pt-6 lg:text-center"
               >
-                <div className="absolute top-0 left-0 flex h-12 w-12 items-center justify-center rounded-full border border-[#C5A46D] bg-[#EDF5EE] font-display text-lg font-semibold text-[#244C3A] tabular-nums lg:static lg:mx-auto">
+                {/* Step Medallion */}
+                <div className="absolute top-5 left-2 flex h-12 w-12 items-center justify-center rounded-full border border-[#E5B85C] bg-gradient-to-br from-[#7A1C3A] to-[#3B0C1C] font-display text-lg font-semibold text-[#FFE5A8] tabular-nums shadow-[0_0_24px_rgba(229,184,92,0.28)] transition-transform duration-300 group-hover:scale-110 lg:static lg:mx-auto lg:h-14 lg:w-14">
                   {stage.step}
                 </div>
-                <p className="mt-1 text-xs font-medium tracking-[0.14em] uppercase text-[#6F9674] lg:mt-5">
+
+                {/* Animated Text Reveal per Card */}
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ delay: i * 0.1 + 0.12, duration: 0.45 }}
+                  className="mt-1 text-[11px] font-semibold tracking-[0.18em] text-[#E8BD63] uppercase lg:mt-5"
+                >
                   {t(stage.note)}
-                </p>
-                <h3 className="font-display mt-1.5 text-2xl font-semibold leading-snug text-[#244C3A]">
+                </motion.p>
+
+                <motion.h3
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ delay: i * 0.1 + 0.18, duration: 0.5 }}
+                  className="font-display mt-1.5 bg-gradient-to-r from-[#FFF7EC] via-[#FFE6B0] to-[#FFF7EC] bg-clip-text text-2xl font-semibold leading-snug text-transparent"
+                >
                   {t(stage.title)}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#49382C]/85">
+                </motion.h3>
+
+                <motion.p
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ delay: i * 0.1 + 0.24, duration: 0.5 }}
+                  className="mt-2.5 text-sm leading-relaxed text-[#F5DFD6]/85"
+                >
                   {t(stage.description)}
-                </p>
+                </motion.p>
               </motion.li>
             ))}
           </ol>
         </div>
 
-        <div className="mt-14 text-center">
-          <button
+        {/* Royal Gold CTA */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.6, ease: LUXURY_EASE }}
+          className="mt-16 text-center"
+        >
+          <motion.button
             type="button"
             onClick={onStartPlanning}
-            className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#244C3A] px-7 py-3 text-sm font-medium text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+            className="group relative inline-flex min-h-12 items-center gap-2.5 overflow-hidden rounded-full border border-[#F5D285]/70 bg-gradient-to-r from-[#C9963B] via-[#E8BE64] to-[#C9963B] px-8 py-3.5 text-sm font-semibold text-[#2A0914] shadow-[0_10px_35px_rgba(229,184,92,0.35)] transition-shadow hover:shadow-[0_14px_45px_rgba(229,184,92,0.55)]"
           >
-            {t('Start Planning Your Wedding')}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
+            <span>{t('Start Planning Your Wedding')}</span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </motion.button>
+        </motion.div>
       </div>
     </section>
   );
