@@ -85,8 +85,13 @@ export function HeroSection({
       >
         <ResilientImage
           src={MEDIA_ASSETS.heroBackground}
+          srcSet={MEDIA_ASSETS.heroBackgroundSrcSet}
+          sizes="100vw"
           alt="Traditional Tamil wedding mandap decorated with colorful flower garlands and brass lamps in a lush garden"
           loading="eager"
+          fetchPriority="high"
+          width={1200}
+          height={871}
           titleFallback="Senthur Events — Traditional Tamil Wedding Entrance"
           className="h-full w-full object-cover object-center"
         />

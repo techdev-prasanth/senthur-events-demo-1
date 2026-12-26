@@ -13,11 +13,33 @@ import type {
 } from '../types';
 
 async function parseJson<T>(res: Response): Promise<T> {
-  const data = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+  let data: unknown;
+  try {
+    data = await res.json();
+  } catch {
+    throw new Error(
+      res.ok
+        ? 'The server returned an invalid JSON response.'
+        : `Request failed (${res.status})`
+    );
   }
-  return data;
+
+  if (!res.ok) {
+    const message =
+      typeof data === 'object' &&
+      data !== null &&
+      'error' in data &&
+      typeof data.error === 'string'
+        ? data.error
+        : `Request failed (${res.status})`;
+    throw new Error(message);
+  }
+
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+    throw new Error('The server returned an invalid JSON response.');
+  }
+
+  return data as T;
 }
 
 export async function fetchMonthAvailability(month: string): Promise<{

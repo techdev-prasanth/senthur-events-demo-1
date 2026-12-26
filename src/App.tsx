@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import type { EventType, PageRoute } from './types';
 import { Navbar } from './components/Navbar';
@@ -6,12 +6,23 @@ import { Footer } from './components/Footer';
 import { FloatingContactButtons } from './components/FloatingContactButtons';
 import { TaglineReveal } from './components/TaglineReveal';
 import { HomePage, type BookingPrefill } from './pages/HomePage';
-import { GalleryPage } from './pages/GalleryPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { BookingPage } from './pages/BookingPage';
-import { AdminPage } from './pages/AdminPage';
 import { useLanguage } from './i18n';
+
+const GalleryPage = lazy(() =>
+  import('./pages/GalleryPage').then(({ GalleryPage }) => ({ default: GalleryPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then(({ AboutPage }) => ({ default: AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then(({ ContactPage }) => ({ default: ContactPage }))
+);
+const BookingPage = lazy(() =>
+  import('./pages/BookingPage').then(({ BookingPage }) => ({ default: BookingPage }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then(({ AdminPage }) => ({ default: AdminPage }))
+);
 
 const ROUTE_PATHS: Record<PageRoute, string> = {
   home: '/',
@@ -132,23 +143,37 @@ export default function App() {
             onReplayIntro={handleReplayIntro}
           />
         ) : null}
-        {route === 'gallery' ? <GalleryPage onPlanEvent={handlePlanEvent} /> : null}
+        {route === 'gallery' ? (
+          <Suspense fallback={null}>
+            <GalleryPage onPlanEvent={handlePlanEvent} />
+          </Suspense>
+        ) : null}
         {route === 'about' ? (
-          <AboutPage
-            onNavigate={handleNavigate}
-            onStartBooking={(eventType) => handlePlanEvent(eventType)}
-          />
+          <Suspense fallback={null}>
+            <AboutPage
+              onNavigate={handleNavigate}
+              onStartBooking={(eventType) => handlePlanEvent(eventType)}
+            />
+          </Suspense>
         ) : null}
         {route === 'contact' ? (
-          <ContactPage onCheckAvailability={() => handleStartBooking()} />
+          <Suspense fallback={null}>
+            <ContactPage onCheckAvailability={() => handleStartBooking()} />
+          </Suspense>
         ) : null}
         {route === 'booking' ? (
-          <BookingPage
-            prefill={bookingPrefill}
-            onClearPrefill={() => setBookingPrefill(null)}
-          />
+          <Suspense fallback={null}>
+            <BookingPage
+              prefill={bookingPrefill}
+              onClearPrefill={() => setBookingPrefill(null)}
+            />
+          </Suspense>
         ) : null}
-        {route === 'admin' ? <AdminPage /> : null}
+        {route === 'admin' ? (
+          <Suspense fallback={null}>
+            <AdminPage />
+          </Suspense>
+        ) : null}
 
         <Footer onNavigate={handleNavigate} />
 

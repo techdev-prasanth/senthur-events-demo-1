@@ -54,29 +54,23 @@ function useIsMobile() {
   return isMobile;
 }
 
-function preloadReelPosters(items: ReelShowcaseItem[]) {
-  if (typeof window === 'undefined') return;
-  items.forEach((item, idx) => {
-    if (!item.poster) return;
-    const img = new Image();
-    img.decoding = 'async';
-    if ('fetchPriority' in img) {
-      (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority =
-        idx === 0 ? 'high' : 'low';
-    }
-    img.src = item.poster;
-  });
-}
-
 interface ReelCardProps {
   item: ReelShowcaseItem;
   index: number;
   isMuted: boolean;
   isMobile: boolean;
+  prioritizePoster: boolean;
   onToggleMute: (id: string, video: HTMLVideoElement | null) => void;
 }
 
-function ReelCard({ item, index, isMuted, isMobile, onToggleMute }: ReelCardProps) {
+function ReelCard({
+  item,
+  index,
+  isMuted,
+  isMobile,
+  prioritizePoster,
+  onToggleMute,
+}: ReelCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const isInView = useInView(videoRef, { amount: 0.35 });
   const [playing, setPlaying] = useState(false);
@@ -92,8 +86,6 @@ function ReelCard({ item, index, isMuted, isMobile, onToggleMute }: ReelCardProp
 
   const disableHeavyFX = prefersReducedMotion || isMobile;
   const isZoomed = hovered || clickZoomed;
-  const isPriorityCard = index < 2;
-
   const quality = item.videoQuality ?? '720p';
   const transformedVideoUrl = item.videoUrl
     ? getImageKitVideoUrl(item.videoUrl, quality)
@@ -264,9 +256,9 @@ function ReelCard({ item, index, isMuted, isMobile, onToggleMute }: ReelCardProp
           <img
             src={item.poster}
             alt={item.title}
-            loading={isPriorityCard ? 'eager' : 'lazy'}
+            loading={prioritizePoster ? 'eager' : 'lazy'}
             decoding="async"
-            fetchPriority={index === 0 ? 'high' : 'auto'}
+            fetchPriority={prioritizePoster ? (index === 0 ? 'high' : 'auto') : 'low'}
             onClick={handleMediaClick}
             className={`pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover transition-all duration-300 ease-out ${zoomClass} ${
               item.videoUrl && videoReady && playing ? 'opacity-0' : 'opacity-100'
@@ -279,12 +271,11 @@ function ReelCard({ item, index, isMuted, isMobile, onToggleMute }: ReelCardProp
           <video
             key={`${item.id}-${useRawFallback ? 'raw' : quality}`}
             ref={videoRef}
-            poster={item.poster}
             muted={isMuted}
             playsInline
             loop
             disablePictureInPicture={false}
-            preload={isPriorityCard || isInView ? 'metadata' : 'none'}
+            preload="none"
             onClick={handleMediaClick}
             onLoadStart={() => setPlaybackError(false)}
             onLoadedData={() => setVideoReady(true)}
@@ -434,12 +425,13 @@ export function InstagramReelsCarousel() {
   const prefersReducedMotion = useReducedMotion();
   const isMobile = useIsMobile();
   const [unmutedReelId, setUnmutedReelId] = useState<string | null>(null);
+  const posterTriggerRef = useRef<HTMLElement>(null);
+  const shouldLoadVisiblePosters = useInView(posterTriggerRef, {
+    once: true,
+    margin: '400px 0px',
+  });
 
   const disableHeavyFX = prefersReducedMotion || isMobile;
-
-  useEffect(() => {
-    preloadReelPosters(REEL_SHOWCASE);
-  }, []);
 
   // Single-active unmute: toggling one reel mutes the others synchronously for mobile browsers
   const handleToggleMute = (id: string, video: HTMLVideoElement | null) => {
@@ -457,6 +449,7 @@ export function InstagramReelsCarousel() {
 
   return (
     <section
+      ref={posterTriggerRef}
       className="relative isolate overflow-hidden py-20 text-[#FFF9F0] lg:py-32"
       style={{
         background:
@@ -617,6 +610,7 @@ export function InstagramReelsCarousel() {
               index={index}
               isMuted={unmutedReelId !== item.id}
               isMobile={isMobile}
+              prioritizePoster={shouldLoadVisiblePosters && index < (isMobile ? 2 : 4)}
               onToggleMute={handleToggleMute}
             />
           ))}
