@@ -6,13 +6,16 @@ import type { GalleryCategory } from './business';
  * whenever ready, and update `isActualProject` to `true` for real client photos.
  */
 export const MEDIA_ASSETS = {
-  heroBackground: '/src/assets/images/senthur_wedding_hero.png',
+
+  heroBackground:'https://ik.imagekit.io/vpurusibct/heropage-picture.png',    
   heroEntrance: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_07.jpg',
-  mandapStage: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_06.jpg',
+  mandapStage: 'https://ik.imagekit.io/vpurusibct/senthur_events_asstes_1/WhatsApp%20Image%202026-12-20%20at%206.23.11%20PM%20(1).jpeg?updatedAt=1798103846163',  
   thaamboolam: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_04.jpg',
-  shopOpening: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_03.jpg',
+  shopOpening: 'https://ik.imagekit.io/vpurusibct/spp_silks_events.png',  
+  // shopOpening: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_03.jpg',
   entrancePathway: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_05.jpg',
-  receptionGarden: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_02.jpg',
+  receptionGarden: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_06.jpg',
+  
   galleryLeafPandhal: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_01.jpg',
   galleryMandapStage: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_07.jpg',
   galleryJasmineWalkway: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_04.jpg',
@@ -56,7 +59,12 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Heritage Teakwood Mandapam',
     subtitle: 'Carved pillars wrapped in jasmine, fresh foliage, and brass lamps',
     image: MEDIA_ASSETS.galleryMandapStage,
-    categories: ['Wedding', 'Wedding Stage', 'Traditional Functions', 'Floral Decoration'],
+    categories: [
+      'Wedding',
+      'Wedding Stage / Mandapam',
+      'Traditional Functions',
+      'Floral Decoration',
+    ],
     aspect: 'wide',
     isIllustrative: true,
     alt: 'Traditional South Indian wedding mandapam stage with teakwood pillars, hanging jasmine garlands, banana leaves, and kuthu vilakku lamps',
@@ -66,7 +74,13 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Jasmine & Kolam Ceremony Walkway',
     subtitle: 'Cascading flower curtains beneath a woven green canopy',
     image: MEDIA_ASSETS.galleryJasmineWalkway,
-    categories: ['Wedding', 'Wedding Entrance', 'Floral Decoration', 'Engagement'],
+    categories: [
+      'Wedding',
+      'Wedding Entrance',
+      'Floral Decoration',
+      'Engagement',
+      'Outdoor Events',
+    ],
     aspect: 'tall',
     isIllustrative: true,
     alt: 'Vertical view down a traditional Tamil wedding walkway framed with banana trees, hanging white jasmine curtains, brass lamps, and kolam patterns',
@@ -96,7 +110,13 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Botanical Courtyard Reception',
     subtitle: 'Fresh green backdrop, draped ivory fabric, and warm evening lights',
     image: MEDIA_ASSETS.galleryCourtyard,
-    categories: ['Reception', 'Wedding Stage', 'Floral Decoration', 'Other Event Decoration'],
+    categories: [
+      'Reception',
+      'Wedding Stage / Mandapam',
+      'Floral Decoration',
+      'Other Event Decoration',
+      'Outdoor Events',
+    ],
     aspect: 'standard',
     isIllustrative: true,
     alt: 'Evening South Indian wedding reception courtyard with lush banana-leaf backdrop, warm ivory drapes, jasmine strings, and tungsten lighting',
@@ -106,7 +126,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 export interface WeddingServiceItem {
   id: string;
   title: string;
-  description: string;
+  // description: string;
   eventType: string;
   image: string;
   alt: string;
@@ -116,17 +136,13 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'complete-wedding-management',
     title: 'Complete Wedding Management',
-    description:
-      'Discuss planning, venue coordination, decoration setup, and on-day event responsibilities tailored to your family schedule.',
-    eventType: 'Wedding',
+eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceCompleteWedding,
     alt: 'Traditional Tamil wedding pandhal entrance with banana leaves and jasmine garlands',
   },
   {
     id: 'stage-mandap-decoration',
     title: 'Wedding Stage & Mandap Decoration',
-    description:
-      'Enquire about carved mandapam styling, woven leaf structures, floral backdrops, brass lamps, and ceremonial seating.',
     eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceStageMandap,
     alt: 'Traditional South Indian wedding mandapam decorated with fresh jasmine and teak pillars',
@@ -134,17 +150,15 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'engagement-decoration',
     title: 'Engagement Decoration',
-    description:
-      'Natural foliage backdrops, fresh floral accents, and calm ivory styling suited to nichayathartham and family gatherings.',
-    eventType: 'Engagement',
+  eventType: 'Engagement',
     image: MEDIA_ASSETS.serviceEngagement,
     alt: 'Traditional thaamboolam platter with betel leaves, turmeric, coconut, and garlands',
   },
   {
     id: 'reception-decoration',
     title: 'Reception Decoration',
-    description:
-      'Evening stage styling, botanical greenery walls, draped fabric, warm lighting, and welcoming seating layouts.',
+    // description:
+    //  'Evening stage styling, botanical greenery walls, draped fabric, warm lighting, and welcoming seating layouts.',
     eventType: 'Reception',
     image: MEDIA_ASSETS.serviceReception,
     alt: 'Botanical evening reception stage with ivory drapes and warm courtyard lighting',
@@ -152,8 +166,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'wedding-entrance-decoration',
     title: 'Wedding Entrance Decoration',
-    description:
-      'Handcrafted pandhal entrances with vaazhai maram, mango-leaf thoranam, jasmine curtains, and brass kuthu vilakku lamps.',
+    //description:
+      //'Handcrafted pandhal entrances with vaazhai maram, mango-leaf thoranam, jasmine curtains, and brass kuthu vilakku lamps.',
     eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceEntrance,
     alt: 'Traditional Tamil wedding walkway lined with banana trees, jasmine, and kolam',
@@ -161,8 +175,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'floral-decoration',
     title: 'Floral Decoration',
-    description:
-      'Fresh jasmine, rose, tuberose, and traditional maalai garland arrangements for ceremonies, arches, and venue accents.',
+   // description:
+     // 'Fresh jasmine, rose, tuberose, and traditional maalai garland arrangements for ceremonies, arches, and venue accents.',
     eventType: 'Traditional Function',
     image: MEDIA_ASSETS.serviceFloral,
     alt: 'Fresh jasmine and pale rose garlands arranged with brass lamp on a banana leaf',
@@ -170,8 +184,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'traditional-tamil-setup',
     title: 'Traditional Tamil Wedding Setup',
-    description:
-      'Culturally rooted arrangements featuring kolam pathways, thaamboolam display trays, brass lamps, and natural greenery.',
+    // description:
+    //   'Culturally rooted arrangements featuring kolam pathways, thaamboolam display trays, brass lamps, and natural greenery.',
     eventType: 'Traditional Function',
     image: MEDIA_ASSETS.serviceTraditionalSetup,
     alt: 'Authentic Tamil Nadu wedding entrance with kolam and banana trees',
@@ -179,8 +193,8 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'venue-styling',
     title: 'Wedding Venue Styling',
-    description:
-      'Coordinated visual styling across entranceways, dining areas, ceremonial halls, and launch storefronts.',
+    // description:
+    //   'Coordinated visual styling across entranceways, dining areas, ceremonial halls, and launch storefronts.',
     eventType: 'Grand Launch',
     image: MEDIA_ASSETS.serviceVenueStyling,
     alt: 'Venue doorway framed in woven greens, floral garlands, and brass lamp',

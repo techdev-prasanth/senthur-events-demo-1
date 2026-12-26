@@ -25,7 +25,7 @@ export function CoreServices({
         <SectionHeading
           eyebrow="What We Do"
           title="From Wedding Plans to Grand Celebrations."
-          description="Three core offerings crafted with authentic Tamil tradition, fresh natural greenery, and dependable coordination."
+          // description="Three core offerings crafted with authentic Tamil tradition, fresh natural greenery, and dependable coordination."
         />
 
         {/* Asymmetric editorial grid giving Wedding Management strongest visual priority */}
@@ -54,7 +54,7 @@ export function CoreServices({
                   {t('Wedding Management')}
                 </h3>
                 <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-[#49382C]/85">
-                  {t('Complete wedding coordination, traditional mandap styling, stage decoration, venue preparation, and calm on-day event execution.')}
+                  {t('Wedding management with reception arrangements, wedding decoration, wedding stage and mandap decoration, wedding entrance decoration, venue preparation, and calm on-day coordination.')}
                 </p>
               </div>
               <div className="pt-2">
@@ -134,7 +134,7 @@ export function CoreServices({
                     {t('Event Decoration')}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#49382C]/85">
-                    {t('Wedding stages, floral arrangements, entrance decoration, reception styling, traditional functions, and custom event setups.')}
+                    {t('School and college events, Pongal celebrations, shop grand openings, corporate events, and outdoor functions, alongside wedding and reception styling.')}
                   </p>
                 </div>
                 <button

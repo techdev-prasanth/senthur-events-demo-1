@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+
+
 @theme {
   --color-leaf-light: #C8E6C9;
   --color-leaf-mist: #EDF5EE;
@@ -16,6 +19,7 @@
   --font-serif: "Lora", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-tamil: "Noto Serif Tamil", "Cormorant Garamond", serif;
+  --font-serif: "Fraunces", "Bodoni Moda", Georgia, serif;
 }
 
 @layer base {

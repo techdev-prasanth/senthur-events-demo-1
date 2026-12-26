@@ -34,7 +34,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
           <SectionHeading
             eyebrow="Your Wedding, Our Responsibility"
             title="Every Detail. One Beautiful Celebration."
-            description="Browse the arrangements you can enquire about for weddings, engagements, receptions, and traditional Tamil functions."
+            // description="Browse the arrangements you can enquire about for weddings, engagements, receptions, and traditional Tamil functions."
           />
 
           <div className="flex shrink-0 items-center gap-2">
@@ -58,46 +58,44 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
         </div>
 
         {/* Swipeable horizontal track */}
-        <div
+        <motion.div
           ref={trackRef}
-          className="no-scrollbar mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-4"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth scroll-px-5 px-5 pb-4 sm:mx-0 sm:gap-6 sm:scroll-px-0 sm:px-0"
         >
           {WEDDING_SERVICES.map((service, idx) => (
             <motion.article
               key={service.id}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
               whileHover={{ y: -7 }}
-              viewport={{ once: true, amount: 0.18 }}
-              transition={{
-                opacity: { delay: idx * 0.07, duration: 0.55 },
-                y: { delay: idx * 0.07, duration: 0.55, ease: [0.16, 1, 0.3, 1] },
-              }}
-              className="group flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-[#244C3A]/10 bg-[#FFFDF5] sm:w-[46%] lg:w-[31%]"
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="group flex w-[84%] shrink-0 snap-start flex-col overflow-hidden rounded-lg border border-[#244C3A]/10 bg-[#FFFDF5] sm:w-[58%] lg:w-[42%]"
             >
-              <div className="relative aspect-[4/3] overflow-hidden bg-[#E8DDC8]/40">
+              <div className="relative aspect-square overflow-hidden bg-[#E8DDC8]/40 sm:aspect-[5/4]">
                 <ResilientImage
                   src={service.image}
                   alt={service.alt}
                   className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
                 />
               </div>
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
                 <div>
                   <p className="text-xs font-medium text-[#6F9674] tabular-nums">
                     {String(idx + 1).padStart(2, '0')}
                   </p>
-                  <h3 className="font-display mt-1.5 text-2xl font-semibold leading-snug text-[#244C3A]">
+                  <h3 className="font-display mt-1 text-xl font-semibold leading-snug text-[#244C3A] sm:text-2xl">
                     {t(service.title)}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#49382C]/85">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#49382C]/85">
                     {t(service.description)}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onEnquire(service.eventType as EventType)}
-                  className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
+                  className="mt-3.5 inline-flex items-center gap-1.5 self-start text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
                   {t('Enquire About This')}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -105,7 +103,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
               </div>
             </motion.article>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

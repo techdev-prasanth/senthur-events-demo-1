@@ -18,7 +18,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
   const { language, t } = useLanguage();
 
   useEffect(() => {
-    const duration = prefersReducedMotion ? 1100 : 3000;
+    const duration = prefersReducedMotion ? 1200 : 3300;
     const timer = window.setTimeout(onComplete, duration);
     return () => window.clearTimeout(timer);
   }, [onComplete, prefersReducedMotion]);
@@ -36,7 +36,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       {/* Subtle botanical framing drawn from left & right */}
       <motion.div
         initial={{ opacity: 0, x: -40 }}
-        animate={{ opacity: 0.24, x: 0 }}
+        animate={{ opacity: 0.29, x: 0 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute -bottom-6 -left-6 hidden text-[#C8E6C9] sm:block"
       >
@@ -44,7 +44,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       </motion.div>
       <motion.div
         initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 0.24, x: 0 }}
+        animate={{ opacity: 0.29, x: 0 }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         className="pointer-events-none absolute -right-6 -bottom-6 hidden text-[#C8E6C9] sm:block"
       >
@@ -55,7 +55,7 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
       {!prefersReducedMotion ? (
         <motion.div
           initial={{ opacity: 0, scale: 0.55 }}
-          animate={{ opacity: [0, 0.45, 0], scale: [0.55, 1.35, 1.6] }}
+          animate={{ opacity: [0, 0.5, 0], scale: [0.55, 1.35, 1.6] }}
           transition={{ delay: 0.85, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
           className="pointer-events-none absolute h-72 w-72 rounded-full border border-[#C5A46D] sm:h-96 sm:w-96"
           aria-hidden="true"
@@ -113,14 +113,23 @@ export function TaglineReveal({ onComplete }: TaglineRevealProps) {
           {language === 'ta' ? t('Vanakkam') : t('Welcome')}
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: prefersReducedMotion ? 0.2 : 1.25, duration: 0.55 }}
-          className="font-display mt-3 text-lg text-[#E8DDC8] sm:text-xl"
-        >
-          {language === 'ta' ? BUSINESS.tamilTagline : BUSINESS.tagline}
-        </motion.p>
+
+
+<motion.p
+  initial={{ opacity: 0, y: 10 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{
+    delay: prefersReducedMotion ? 0.2 : 1.25,
+    duration: 0.55,
+  }}
+  className={`mt-4 w-full max-w-full text-balance leading-tight text-[#E8DDC8] ${
+    language === 'ta'
+      ? 'font-tamil text-[clamp(1.5rem,4.5vw,5rem)] font-bold tracking-normal sm:whitespace-nowrap sm:text-[clamp(1.5rem,3.5vw,4.5rem)]'
+      : 'font-serif text-[clamp(1.85rem,5.2vw,5.5rem)] font-semibold italic tracking-[-0.02em] sm:whitespace-nowrap sm:text-[clamp(1.5rem,3.2vw,4rem)]'
+  }`}
+>
+  {language === 'ta' ? BUSINESS.tamilTagline : BUSINESS.tagline}
+</motion.p>
 
         <motion.p
           initial={{ opacity: 0, y: 12 }}
