@@ -1,35 +1,58 @@
 import type { GalleryCategory } from './business';
 
+export type ReelVideoQuality = '720p' | '1080p';
+
+const VIDEO_WIDTH_BY_QUALITY: Record<ReelVideoQuality, number> = {
+  '720p': 720,
+  '1080p': 1080,
+};
+
+function ikImage(url: string, width = 1200, quality = 75): string {
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}tr=f-auto,q-${quality},w-${width},c-at_max`;
+}
+
+/**
+ * Builds an ImageKit video URL capped to 720p (default, fastest) or 1080p width.
+ * Pair with a raw MP4 <source> fallback in ReelCard in case a new transform isn't cached yet.
+ */
+export function getImageKitVideoUrl(
+  rawUrl: string,
+  quality: ReelVideoQuality = '720p'
+): string {
+  const width = VIDEO_WIDTH_BY_QUALITY[quality];
+  const sep = rawUrl.includes('?') ? '&' : '?';
+  return `${rawUrl}${sep}tr=w-${width}`;
+}
+
 /**
  * Central media registry for Senthur Events.
  * Replace any path below with actual Senthur Events photographs and MP4 reels
  * whenever ready, and update `isActualProject` to `true` for real client photos.
  */
 export const MEDIA_ASSETS = {
+  heroBackground: ikImage('https://ik.imagekit.io/vpurusibct/heropage-picture.png', 1600, 75),
+  heroEntrance: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_07.jpg', 1080),
+  mandapStage: ikImage('https://ik.imagekit.io/vpurusibct/senthur_events_asstes_1/WhatsApp%20Image%202026-12-20%20at%206.23.11%20PM%20(1).jpeg?updatedAt=1798103846163', 1080),
+  thaamboolam: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_04.jpg', 1080),
+  shopOpening: ikImage('https://ik.imagekit.io/vpurusibct/spp_silks_events.png', 1080),
+  entrancePathway: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_05.jpg', 1080),
+  receptionGarden: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_06.jpg', 1080),
 
-  heroBackground:'https://ik.imagekit.io/vpurusibct/heropage-picture.png',    
-  heroEntrance: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_07.jpg',
-  mandapStage: 'https://ik.imagekit.io/vpurusibct/senthur_events_asstes_1/WhatsApp%20Image%202026-12-20%20at%206.23.11%20PM%20(1).jpeg?updatedAt=1798103846163',  
-  thaamboolam: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_04.jpg',
-  shopOpening: 'https://ik.imagekit.io/vpurusibct/spp_silks_events.png',  
-  // shopOpening: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_03.jpg',
-  entrancePathway: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_05.jpg',
-  receptionGarden: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_06.jpg',
-  
-  galleryLeafPandhal: 'https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_01.jpg',
-  galleryMandapStage: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_07.jpg',
-  galleryJasmineWalkway: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_04.jpg',
-  galleryThaamboolam: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_05.jpg',
-  galleryStorefront: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_01.jpg',
-  galleryCourtyard: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_03.jpg',
-  serviceCompleteWedding: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_06.jpg',
-  serviceStageMandap: 'https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_02.jpg',
-  serviceEngagement: 'https://ik.imagekit.io/vpurusibct/2026-11-30_15-19-36_DgXthUMk8w-/instabulkdownloader.com_2026-11-30_15-19-36_DgXthUMk8w-_07.jpg',
-  serviceReception: 'https://ik.imagekit.io/vpurusibct/2026-11-30_15-19-36_DgXthUMk8w-/instabulkdownloader.com_2026-11-30_15-19-36_DgXthUMk8w-_06.jpg',
-  serviceEntrance: 'https://ik.imagekit.io/vpurusibct/2026-11-30_15-19-36_DgXthUMk8w-/instabulkdownloader.com_2026-11-30_15-19-36_DgXthUMk8w-_01.jpg',
-  serviceFloral: 'https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_02.jpg',
-  serviceTraditionalSetup: 'https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_04.jpg',
-  serviceVenueStyling: 'https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_03.jpg',
+  galleryLeafPandhal: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_01.jpg', 1200),
+  galleryMandapStage: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_07.jpg', 1200),
+  galleryJasmineWalkway: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_04.jpg', 900),
+  galleryThaamboolam: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_05.jpg', 1000),
+  galleryStorefront: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_01.jpg', 1000),
+  galleryCourtyard: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_03.jpg', 1000),
+  serviceCompleteWedding: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_06.jpg', 800),
+  serviceStageMandap: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_02.jpg', 800),
+  serviceEngagement: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-30_15-19-36_DgXthUMk8w-/instabulkdownloader.com_2026-11-30_15-19-36_DgXthUMk8w-_07.jpg', 800),
+  serviceReception: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-30_15-19-36_DgXthUMk8w-/instabulkdownloader.com_2026-11-30_15-19-36_DgXthUMk8w-_06.jpg', 800),
+  serviceEntrance: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-30_15-19-36_DgXthUMk8w-/instabulkdownloader.com_2026-11-30_15-19-36_DgXthUMk8w-_01.jpg', 800),
+  serviceFloral: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_02.jpg', 800),
+  serviceTraditionalSetup: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_04.jpg', 800),
+  serviceVenueStyling: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_03.jpg', 800),
 } as const;
 
 export interface GalleryItem {
@@ -126,7 +149,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
 export interface WeddingServiceItem {
   id: string;
   title: string;
-  // description: string;
   eventType: string;
   image: string;
   alt: string;
@@ -136,7 +158,7 @@ export const WEDDING_SERVICES: WeddingServiceItem[] = [
   {
     id: 'complete-wedding-management',
     title: 'Complete Wedding Management',
-eventType: 'Wedding',
+    eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceCompleteWedding,
     alt: 'Traditional Tamil wedding pandhal entrance with banana leaves and jasmine garlands',
   },
@@ -150,15 +172,13 @@ eventType: 'Wedding',
   {
     id: 'engagement-decoration',
     title: 'Engagement Decoration',
-  eventType: 'Engagement',
+    eventType: 'Engagement',
     image: MEDIA_ASSETS.serviceEngagement,
     alt: 'Traditional thaamboolam platter with betel leaves, turmeric, coconut, and garlands',
   },
   {
     id: 'reception-decoration',
     title: 'Reception Decoration',
-    // description:
-    //  'Evening stage styling, botanical greenery walls, draped fabric, warm lighting, and welcoming seating layouts.',
     eventType: 'Reception',
     image: MEDIA_ASSETS.serviceReception,
     alt: 'Botanical evening reception stage with ivory drapes and warm courtyard lighting',
@@ -166,8 +186,6 @@ eventType: 'Wedding',
   {
     id: 'wedding-entrance-decoration',
     title: 'Wedding Entrance Decoration',
-    //description:
-      //'Handcrafted pandhal entrances with vaazhai maram, mango-leaf thoranam, jasmine curtains, and brass kuthu vilakku lamps.',
     eventType: 'Wedding',
     image: MEDIA_ASSETS.serviceEntrance,
     alt: 'Traditional Tamil wedding walkway lined with banana trees, jasmine, and kolam',
@@ -175,8 +193,6 @@ eventType: 'Wedding',
   {
     id: 'floral-decoration',
     title: 'Floral Decoration',
-   // description:
-     // 'Fresh jasmine, rose, tuberose, and traditional maalai garland arrangements for ceremonies, arches, and venue accents.',
     eventType: 'Traditional Function',
     image: MEDIA_ASSETS.serviceFloral,
     alt: 'Fresh jasmine and pale rose garlands arranged with brass lamp on a banana leaf',
@@ -184,8 +200,6 @@ eventType: 'Wedding',
   {
     id: 'traditional-tamil-setup',
     title: 'Traditional Tamil Wedding Setup',
-    // description:
-    //   'Culturally rooted arrangements featuring kolam pathways, thaamboolam display trays, brass lamps, and natural greenery.',
     eventType: 'Traditional Function',
     image: MEDIA_ASSETS.serviceTraditionalSetup,
     alt: 'Authentic Tamil Nadu wedding entrance with kolam and banana trees',
@@ -193,8 +207,6 @@ eventType: 'Wedding',
   {
     id: 'venue-styling',
     title: 'Wedding Venue Styling',
-    // description:
-    //   'Coordinated visual styling across entranceways, dining areas, ceremonial halls, and launch storefronts.',
     eventType: 'Grand Launch',
     image: MEDIA_ASSETS.serviceVenueStyling,
     alt: 'Venue doorway framed in woven greens, floral garlands, and brass lamp',
@@ -206,8 +218,10 @@ export interface ReelShowcaseItem {
   title: string;
   category: string;
   poster: string;
-  /** Optional direct MP4 URL when supplied by Senthur Events */
+  /** Original direct MP4 URL (used directly or as fallback if transform isn't ready) */
   videoUrl: string;
+  /** Cap ImageKit reel output to 720p (fastest) or 1080p */
+  videoQuality?: ReelVideoQuality;
   instagramUrl: string;
   caption: string;
   isIllustrative: boolean;
@@ -218,8 +232,9 @@ export const REEL_SHOWCASE: ReelShowcaseItem[] = [
     id: 'senthur-intro',
     title: 'A Senthur Events Introduction',
     category: 'Senthur Events',
-    poster: MEDIA_ASSETS.entrancePathway,
+    poster: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_05.jpg', 540, 70),
     videoUrl: 'https://ik.imagekit.io/vpurusibct/senthur-events-intro.mp4?updatedAt=1797673272074',
+    videoQuality: '720p',
     instagramUrl: 'https://www.instagram.com/p/DgVHs2OE_cG/',
     caption: '',
     isIllustrative: false,
@@ -228,8 +243,9 @@ export const REEL_SHOWCASE: ReelShowcaseItem[] = [
     id: 'senthur-events-works-4',
     title: 'Wedding Celebration Highlights',
     category: 'Wedding Celebration',
-    poster: MEDIA_ASSETS.mandapStage,
+    poster: ikImage('https://ik.imagekit.io/vpurusibct/senthur_events_asstes_1/WhatsApp%20Image%202026-12-20%20at%206.23.11%20PM%20(1).jpeg?updatedAt=1798103846163', 540, 70),
     videoUrl: 'https://ik.imagekit.io/vpurusibct/senthur-events-works-4.mp4?updatedAt=1797673271307',
+    videoQuality: '720p',
     instagramUrl: 'https://www.instagram.com/senthurevents/',
     caption: 'A look back at a beautiful celebration by Senthur Events.',
     isIllustrative: false,
@@ -238,8 +254,9 @@ export const REEL_SHOWCASE: ReelShowcaseItem[] = [
     id: 'senthur-events-works',
     title: 'Celebrations by Senthur Events',
     category: 'Event Highlights',
-    poster: MEDIA_ASSETS.thaamboolam,
+    poster: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_04.jpg', 540, 70),
     videoUrl: 'https://ik.imagekit.io/vpurusibct/senthur-events-works.mp4?updatedAt=1797673270157',
+    videoQuality: '720p',
     instagramUrl: 'https://www.instagram.com/senthurevents/',
     caption: 'Event moments and details from our recent work.',
     isIllustrative: false,
@@ -248,8 +265,9 @@ export const REEL_SHOWCASE: ReelShowcaseItem[] = [
     id: 'senthur-wedding-highlights',
     title: 'Wedding Moments',
     category: 'Wedding Celebration',
-    poster: MEDIA_ASSETS.shopOpening,
+    poster: ikImage('https://ik.imagekit.io/vpurusibct/spp_silks_events.png', 540, 70),
     videoUrl: 'https://ik.imagekit.io/vpurusibct/snapgram.io_uf3gc5d6802g.mp4?updatedAt=1797673269186',
+    videoQuality: '720p',
     instagramUrl: 'https://www.instagram.com/senthurevents/',
     caption: 'A joyful celebration captured by Senthur Events.',
     isIllustrative: false,
@@ -258,8 +276,9 @@ export const REEL_SHOWCASE: ReelShowcaseItem[] = [
     id: 'senthur-christian-wedding',
     title: 'Christian Wedding Celebration',
     category: 'Christian Wedding',
-    poster: MEDIA_ASSETS.receptionGarden,
+    poster: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-28_14-44-30_DgSf6bqExoT/instabulkdownloader.com_2026-11-28_14-44-30_DgSf6bqExoT_06.jpg', 540, 70),
     videoUrl: 'https://ik.imagekit.io/vpurusibct/senthur-events-christian-wedding-shoot.mp4?updatedAt=1797673257587',
+    videoQuality: '720p',
     instagramUrl: 'https://www.instagram.com/senthurevents/',
     caption: 'Wedding day highlights from a beautiful Christian celebration.',
     isIllustrative: false,

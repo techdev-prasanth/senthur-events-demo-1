@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SectionHeading } from './SectionHeading';
 import { ThaaliDivider } from './TamilMotifs';
 import { useLanguage } from '../i18n';
@@ -48,19 +48,23 @@ const PROCESS_STAGES = [
   },
 ];
 
-// Deterministic floating petals & gold sparkles so SSR/hydration stays clean
+// Deterministic floating petals, gold sparkles & subtle halo rings
 const FLOATING_ELEMENTS = [
   { id: 'p1', left: '6%', top: '14%', size: 14, color: '#D94E67', delay: 0, dur: 11, driftX: 26, rotate: 140, shape: 'petal' },
   { id: 'p2', left: '18%', top: '68%', size: 10, color: '#E5A93C', delay: 1.4, dur: 13, driftX: -22, rotate: -120, shape: 'petal' },
+  { id: 'r1', left: '11%', top: '42%', size: 22, color: '#E5B85C', delay: 0.4, dur: 15, driftX: 16, rotate: 60, shape: 'ring' },
   { id: 's1', left: '29%', top: '22%', size: 6, color: '#F3D28A', delay: 0.6, dur: 7.5, driftX: 14, rotate: 90, shape: 'sparkle' },
   { id: 'p3', left: '46%', top: '10%', size: 12, color: '#F5EFE6', delay: 2.1, dur: 12.5, driftX: -28, rotate: 180, shape: 'petal' },
+  { id: 's4', left: '53%', top: '86%', size: 5, color: '#FFE3A3', delay: 0.2, dur: 9, driftX: -12, rotate: 45, shape: 'sparkle' },
   { id: 's2', left: '61%', top: '76%', size: 7, color: '#E5A93C', delay: 1.1, dur: 8.5, driftX: 18, rotate: -90, shape: 'sparkle' },
+  { id: 'r2', left: '72%', top: '62%', size: 18, color: '#F2CE7D', delay: 1.8, dur: 16, driftX: -20, rotate: -80, shape: 'ring' },
   { id: 'p4', left: '77%', top: '18%', size: 15, color: '#C83E5B', delay: 0.8, dur: 14, driftX: -30, rotate: -160, shape: 'petal' },
   { id: 'p5', left: '88%', top: '58%', size: 11, color: '#F3D28A', delay: 2.6, dur: 11.5, driftX: -18, rotate: 130, shape: 'petal' },
   { id: 's3', left: '93%', top: '28%', size: 6, color: '#FFF3D1', delay: 1.9, dur: 8, driftX: -12, rotate: 180, shape: 'sparkle' },
 ] as const;
 
 const LUXURY_EASE = [0.16, 1, 0.3, 1] as const;
+const ZOOM_INTRO_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function WeddingProcessTimeline({
   onStartPlanning,
@@ -85,9 +89,17 @@ export function WeddingProcessTimeline({
       ref={sectionRef}
       className="relative isolate overflow-hidden bg-gradient-to-b from-[#2B0B16] via-[#3D1020] to-[#230912] py-24 text-[#FFF7EC] lg:py-32"
     >
-      {/* Parallax Royal Ambient Orbs */}
+      {/* Sudden Zoom Intro Backdrop + Parallax Royal Ambient Orbs */}
       <motion.div
         style={prefersReducedMotion ? undefined : { y: bgGlowY }}
+        initial={
+          prefersReducedMotion
+            ? false
+            : { scale: 1.24, opacity: 0.4 }
+        }
+        whileInView={{ scale: 1, opacity: 1 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.85, ease: ZOOM_INTRO_EASE }}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
       >
@@ -97,9 +109,13 @@ export function WeddingProcessTimeline({
       </motion.div>
 
       {/* Subtle gold lattice / dot weave */}
-      <div
+      <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-[0.07]"
+        initial={prefersReducedMotion ? false : { scale: 1.15, opacity: 0 }}
+        whileInView={{ scale: 1, opacity: 0.07 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.7, ease: ZOOM_INTRO_EASE }}
+        className="pointer-events-none absolute inset-0 -z-10"
         style={{
           backgroundImage:
             'radial-gradient(#E8C170 1px, transparent 1px)',
@@ -109,7 +125,7 @@ export function WeddingProcessTimeline({
 
       <WeddingSceneOverlay scene="journey" />
 
-      {/* Flying Petals & Gold Sparkles (Parallax + Drift) */}
+      {/* Flying Petals, Gold Sparkles & Subtle Halo Rings (Parallax + Drift) */}
       {!prefersReducedMotion && (
         <motion.div
           style={{ y: petalLayerY }}
@@ -124,20 +140,28 @@ export function WeddingProcessTimeline({
                 top: el.top,
                 width: el.size,
                 height: el.shape === 'petal' ? el.size * 0.72 : el.size,
-                backgroundColor: el.color,
+                backgroundColor: el.shape === 'ring' ? 'transparent' : el.color,
+                border:
+                  el.shape === 'ring' ? `1px solid ${el.color}55` : undefined,
                 boxShadow:
                   el.shape === 'sparkle'
                     ? `0 0 12px ${el.color}`
-                    : '0 2px 10px rgba(0,0,0,0.25)',
+                    : el.shape === 'ring'
+                      ? `0 0 10px ${el.color}22`
+                      : '0 2px 10px rgba(0,0,0,0.25)',
                 borderRadius:
                   el.shape === 'petal' ? '999px 0 999px 999px' : '999px',
               }}
-              className="absolute opacity-75"
+              className="absolute"
               animate={{
-                y: [-16, 22, -16],
+                y: el.shape === 'ring' ? [-10, 14, -10] : [-16, 22, -16],
                 x: [0, el.driftX, 0],
                 rotate: [0, el.rotate, 0],
-                opacity: [0.25, 0.85, 0.25],
+                scale: el.shape === 'sparkle' ? [0.85, 1.35, 0.85] : [0.95, 1.06, 0.95],
+                opacity:
+                  el.shape === 'ring'
+                    ? [0.18, 0.48, 0.18]
+                    : [0.22, 0.78, 0.22],
               }}
               transition={{
                 duration: el.dur,
@@ -150,14 +174,25 @@ export function WeddingProcessTimeline({
         </motion.div>
       )}
 
-      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+      {/* Content Wrapper with Sudden Zoom Intro */}
+      <motion.div
+        initial={
+          prefersReducedMotion
+            ? false
+            : { opacity: 0, scale: 0.9, filter: 'blur(6px)' }
+        }
+        whileInView={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        viewport={{ once: true, amount: 0.12 }}
+        transition={{ duration: 0.65, ease: ZOOM_INTRO_EASE }}
+        className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8"
+      >
         {/* Animated Section Header with Parallax */}
         <motion.div
           style={prefersReducedMotion ? undefined : { y: headerParallaxY }}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.08, y: 18 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
           viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.75, ease: LUXURY_EASE }}
+          transition={{ duration: 0.6, ease: LUXURY_EASE }}
           className="[&_*]:!text-[#FFF7EC]"
         >
           <SectionHeading
@@ -171,7 +206,7 @@ export function WeddingProcessTimeline({
         </motion.div>
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scaleX: 0.6 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, scaleX: 0.4 }}
           whileInView={{ opacity: 1, scaleX: 1 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.7, ease: LUXURY_EASE }}
@@ -208,15 +243,19 @@ export function WeddingProcessTimeline({
             {PROCESS_STAGES.map((stage, i) => (
               <motion.li
                 key={stage.step}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 34, scale: 0.96 }}
+                initial={
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, y: 28, scale: 0.88 }
+                }
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{
-                  delay: i * 0.1,
-                  duration: 0.65,
-                  ease: LUXURY_EASE,
+                  delay: i * 0.08,
+                  duration: 0.55,
+                  ease: ZOOM_INTRO_EASE,
                 }}
-                whileHover={prefersReducedMotion ? undefined : { y: -6 }}
+                whileHover={prefersReducedMotion ? undefined : { y: -6, scale: 1.02 }}
                 className="group relative rounded-2xl border border-[#E5B85C]/20 bg-[#481326]/65 p-5 pl-16 backdrop-blur-md transition-colors duration-300 hover:border-[#F2CE7D]/60 hover:bg-[#57172E]/80 lg:p-5 lg:pt-6 lg:text-center"
               >
                 {/* Step Medallion */}
@@ -229,7 +268,7 @@ export function WeddingProcessTimeline({
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
-                  transition={{ delay: i * 0.1 + 0.12, duration: 0.45 }}
+                  transition={{ delay: i * 0.08 + 0.12, duration: 0.45 }}
                   className="mt-1 text-[11px] font-semibold tracking-[0.18em] text-[#E8BD63] uppercase lg:mt-5"
                 >
                   {t(stage.note)}
@@ -239,7 +278,7 @@ export function WeddingProcessTimeline({
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
-                  transition={{ delay: i * 0.1 + 0.18, duration: 0.5 }}
+                  transition={{ delay: i * 0.08 + 0.18, duration: 0.5 }}
                   className="font-display mt-1.5 bg-gradient-to-r from-[#FFF7EC] via-[#FFE6B0] to-[#FFF7EC] bg-clip-text text-2xl font-semibold leading-snug text-transparent"
                 >
                   {t(stage.title)}
@@ -249,7 +288,7 @@ export function WeddingProcessTimeline({
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
-                  transition={{ delay: i * 0.1 + 0.24, duration: 0.5 }}
+                  transition={{ delay: i * 0.08 + 0.24, duration: 0.5 }}
                   className="mt-2.5 text-sm leading-relaxed text-[#F5DFD6]/85"
                 >
                   {t(stage.description)}
@@ -261,10 +300,10 @@ export function WeddingProcessTimeline({
 
         {/* Royal Gold CTA */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.6, ease: LUXURY_EASE }}
+          transition={{ duration: 0.55, ease: LUXURY_EASE }}
           className="mt-16 text-center"
         >
           <motion.button
@@ -278,7 +317,7 @@ export function WeddingProcessTimeline({
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </motion.button>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }
