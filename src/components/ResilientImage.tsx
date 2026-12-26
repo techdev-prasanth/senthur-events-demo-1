@@ -7,6 +7,11 @@ interface ResilientImageProps {
   className?: string;
   loading?: 'lazy' | 'eager';
   titleFallback?: string;
+  srcSet?: string;
+  sizes?: string;
+  width?: number;
+  height?: number;
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function ResilientImage({
@@ -15,6 +20,11 @@ export function ResilientImage({
   className = 'w-full h-full object-cover',
   loading = 'lazy',
   titleFallback,
+  srcSet,
+  sizes,
+  width,
+  height,
+  fetchPriority,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -36,8 +46,13 @@ export function ResilientImage({
   return (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={sizes}
       alt={alt}
       loading={loading}
+      width={width}
+      height={height}
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
