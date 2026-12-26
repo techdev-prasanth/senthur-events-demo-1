@@ -182,7 +182,7 @@ export function HomePage({
         onExploreDecoration={() => onNavigate('gallery')}
       />
 
-      {/* Section 4: Eight Wedding Services Carousel */}
+      {/* Section 4: Eight Event Services Carousel */}
       <ServiceCarousel onEnquire={(eventType) => onStartBooking({ eventType })} />
 
       {/* Section 5: End-to-End Wedding Process Timeline */}
@@ -300,6 +300,9 @@ export function HomePage({
                     <h3 className="font-display mt-1 text-2xl font-semibold leading-snug">
                       {t(item.title)}
                     </h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#E8DDC8]/90">
+                      {t(item.subtitle)}
+                    </p>
                   </div>
                 </motion.button>
               );

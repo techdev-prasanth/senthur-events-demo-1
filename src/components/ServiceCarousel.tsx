@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { WEDDING_SERVICES } from '../data/media';
+import { EVENT_SERVICES } from '../data/media';
 import type { EventType } from '../types';
 import { ResilientImage } from './ResilientImage';
 import { SectionHeading } from './SectionHeading';
@@ -32,9 +32,8 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading
-            eyebrow="Your Wedding, Our Responsibility"
-            title="Every Detail. One Beautiful Celebration."
-            // description="Browse the arrangements you can enquire about for weddings, engagements, receptions, and traditional Tamil functions."
+            eyebrow="Our Services"
+            title="Celebrations Made Personal."
           />
 
           <div className="flex shrink-0 items-center gap-2">
@@ -66,7 +65,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth scroll-px-5 px-5 pb-4 sm:mx-0 sm:gap-6 sm:scroll-px-0 sm:px-0"
         >
-          {WEDDING_SERVICES.map((service, idx) => (
+          {EVENT_SERVICES.map((service, idx) => (
             <motion.article
               key={service.id}
               whileHover={{ y: -7 }}
@@ -94,7 +93,7 @@ export function ServiceCarousel({ onEnquire }: ServiceCarouselProps) {
                 </div>
                 <button
                   type="button"
-                  onClick={() => onEnquire(service.eventType as EventType)}
+                  onClick={() => onEnquire(service.eventType)}
                   className="mt-3.5 inline-flex items-center gap-1.5 self-start text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
                   {t('Enquire About This')}

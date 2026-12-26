@@ -42,9 +42,7 @@ export function GalleryPage({ onPlanEvent }: GalleryPageProps) {
           <div className="mt-6 inline-flex items-start gap-2.5 rounded-md border border-[#244C3A]/15 bg-[#FFFDF5]/85 px-4 py-3 text-xs leading-relaxed text-[#49382C]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#6F9674]" />
             <span>
-              {t('Images currently displayed are')}{' '}
-              <strong>{t('illustrative visual references')}</strong>{' '}
-              {t('of traditional Tamil wedding and launch aesthetics. Verified Senthur Events project photographs can replace them directly in the media catalogue.')}
+              {t('Browse selected Senthur Events project photographs from weddings, traditional functions, concerts, and corporate events. Click any image to view it full screen.')}
             </span>
           </div>
         </div>
