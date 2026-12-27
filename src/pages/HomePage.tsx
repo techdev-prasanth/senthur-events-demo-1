@@ -26,6 +26,13 @@ import {
   WeddingSceneOverlay,
 } from '../components/WeddingSceneOverlay';
 import { useLanguage } from '../i18n';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+
+
+
+
+
 
 export interface BookingPrefill {
   eventType?: EventType;
@@ -43,15 +50,16 @@ interface HomePageProps {
 const FEATURED_FILTERS = [
   'All',
   'Engagement',
-  'Wedding',
-  'Wedding Stage / Mandapam',
-  'Wedding Entrance',
   'Reception',
+  'Wedding Entrance',
+  'Wedding Stage / Mandapam',
+  'Wedding',
   'Outdoor Events',
   'School Events',
   'College Events',
   'Shop Opening',
   'Corporate Events',
+  'Other Celebrations',
 ] as const;
 
 const WHY_HIGHLIGHTS = [
@@ -86,6 +94,18 @@ export function HomePage({
   onStartBooking,
   onReplayIntro,
 }: HomePageProps) {
+
+  const rowRefs = useRef([]);
+  const scrollGalleryRow = (rowIndex, direction) => {
+    const track = rowRefs.current[rowIndex];
+    if (!track) return;
+    const delta = Math.round(track.clientWidth * 0.78);
+    track.scrollBy({
+      left: direction === 'left' ? -delta : delta,
+      behavior: 'smooth',
+    });
+  };
+
   const [galleryFilter, setGalleryFilter] = useState<(typeof FEATURED_FILTERS)[number]>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -189,127 +209,170 @@ export function HomePage({
       <WeddingProcessTimeline onStartPlanning={() => onStartBooking({ eventType: 'Wedding' })} />
 
       {/* Section 6: Featured Gallery Preview */}
+      {/* Section 6: Featured Gallery Preview */}
       <section id="gallery" className="relative isolate scroll-mt-20 bg-[#EDF5EE]/75 py-20 lg:py-28">
-        <WeddingSceneOverlay scene="gallery" />
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
-            <SectionHeading
-              eyebrow="Our Creations"
-              title="See the Celebrations Come to Life."
-            />
+  <WeddingSceneOverlay scene="gallery" />
+  <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+    <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+      <SectionHeading
+        eyebrow="Our Creations"
+        title="See the Celebrations Come to Life."
+      />
 
+      <p className="text-sm font-bold text-[#49382C]/90">
+        {t('Click any image to view it full screen.')}
+      </p>
+
+      <button
+        type="button"
+        onClick={() => onNavigate('gallery')}
+        className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-2.5 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5]"
+      >
+        {t('View All Work')}
+        <ArrowRight className="h-4 w-4" />
+      </button>
+    </div>
+
+    {/* Interactive category filter buttons */}
+    <div
+      className="no-scrollbar mt-8 flex items-center gap-2 overflow-x-auto pb-1"
+      role="tablist"
+      aria-label={t('Featured gallery categories')}
+    >
+      {FEATURED_FILTERS.map((cat) => {
+        const active = galleryFilter === cat;
+        return (
+          <button
+            key={cat}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => {
+              setGalleryFilter(cat);
+              setLightboxIndex(null);
+            }}
+            className={`relative shrink-0 overflow-hidden rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              active
+                ? 'text-[#FFFDF5]'
+                : 'bg-[#FFFDF5] text-[#49382C] hover:bg-[#C8E6C9]/60'
+            }`}
+          >
+            {active ? (
+              <motion.span
+                layoutId="featured-gallery-filter"
+                className="absolute inset-0 rounded-md bg-[#244C3A]"
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="relative z-10">{t(cat)}</span>
+          </button>
+        );
+      })}
+    </div>
+
+    {/* Responsive, swipeable celebration photo rows (max 5 images per row) */}
+    {/* Responsive, swipeable celebration photo rows (max 5 images per row) */}
+<div className="mt-8 flex flex-col gap-6 sm:gap-7">
+  {Array.from(
+    { length: Math.ceil(filteredGallery.length / 5) },
+    (_, rowIndex) => filteredGallery.slice(rowIndex * 5, rowIndex * 5 + 5)
+  ).map((rowItems, rowIndex) => (
+    <div key={`gallery-row-${rowIndex}`} className="relative">
+      {rowIndex === 0 ? (
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <span className="text-xs font-medium text-[#49382C]/75">
+            {t('Swipe or use arrows to explore')}
+          </span>
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => onNavigate('gallery')}
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-2.5 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5]"
+              onClick={() => scrollGalleryRow(0, 'left')}
+              aria-label={t('Scroll gallery left')}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#244C3A]/20 bg-[#FFFDF5] text-[#244C3A] shadow-sm transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5] active:scale-95"
             >
-              {t('View All Work')}
-              <ArrowRight className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollGalleryRow(0, 'right')}
+              aria-label={t('Scroll gallery right')}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#244C3A]/20 bg-[#FFFDF5] text-[#244C3A] shadow-sm transition-colors hover:bg-[#244C3A] hover:text-[#FFFDF5] active:scale-95"
+            >
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-
-          {/* Interactive category filter buttons */}
-          <div
-            className="no-scrollbar mt-8 flex items-center gap-2 overflow-x-auto pb-1"
-            role="tablist"
-            aria-label={t('Featured gallery categories')}
-          >
-            {FEATURED_FILTERS.map((cat) => {
-              const active = galleryFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setGalleryFilter(cat);
-                    setLightboxIndex(null);
-                  }}
-                  className={`relative shrink-0 overflow-hidden rounded-md px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? 'text-[#FFFDF5]'
-                      : 'bg-[#FFFDF5] text-[#49382C] hover:bg-[#C8E6C9]/60'
-                  }`}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId="featured-gallery-filter"
-                      className="absolute inset-0 rounded-md bg-[#244C3A]"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{t(cat)}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Responsive, swipeable celebration photo slider */}
-          <div
-            ref={galleryTrackRef}
-            className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3"
-            role="region"
-            aria-label={t('Featured gallery carousel')}
-            aria-live="off"
-            onPointerDown={() => {
-              galleryInteractionRef.current = true;
-            }}
-            onPointerUp={() => {
-              galleryInteractionRef.current = false;
-            }}
-            onPointerCancel={() => {
-              galleryInteractionRef.current = false;
-            }}
-          >
-            {filteredGallery.map((item, idx) => {
-              const aspectClass =
-                item.aspect === 'tall'
-                  ? 'aspect-[3/4]'
-                  : item.aspect === 'wide'
-                    ? 'aspect-[16/10]'
-                    : 'aspect-[4/3]';
-
-              return (
-                <motion.button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLightboxIndex(idx)}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -5 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className={`group relative w-[84%] shrink-0 snap-start overflow-hidden rounded-lg bg-[#1A382A] text-left sm:w-[46%] lg:w-[31%] ${aspectClass}`}
-                >
-                  <ResilientImage
-                    src={item.image}
-                    alt={item.alt}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#12261C]/88 via-[#12261C]/15 to-transparent"
-                    aria-hidden="true"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 p-5 text-[#FFFDF5] sm:p-6">
-                    <p className="text-[11px] font-medium tracking-[0.16em] uppercase text-[#C8E6C9]">
-                      {t(item.categories[0])}
-                      {item.isIllustrative ? ` · ${t('Illustrative Visual')}` : ''}
-                    </p>
-                    <h3 className="font-display mt-1 text-2xl font-semibold leading-snug">
-                      {t(item.title)}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#E8DDC8]/90">
-                      {t(item.subtitle)}
-                    </p>
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
         </div>
-      </section>
+      ) : null}
+
+      <div
+        ref={(el) => {
+          rowRefs.current[rowIndex] = el;
+          if (rowIndex === 0 && galleryTrackRef) {
+            galleryTrackRef.current = el;
+          }
+        }}
+        className="no-scrollbar flex flex-row snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-3 pr-8 sm:gap-5 sm:pr-0"
+        role="region"
+        aria-label={`${t('Featured gallery carousel')} ${rowIndex + 1}`}
+        aria-live="off"
+        onPointerDown={() => {
+          galleryInteractionRef.current = true;
+        }}
+        onPointerUp={() => {
+          galleryInteractionRef.current = false;
+        }}
+        onPointerCancel={() => {
+          galleryInteractionRef.current = false;
+        }}
+      >
+        {rowItems.map((item, colIndex) => {
+          const idx = rowIndex * 5 + colIndex;
+          const aspectClass =
+            item.aspect === 'tall'
+              ? 'aspect-[3/4]'
+              : item.aspect === 'wide'
+                ? 'aspect-[16/10]'
+                : 'aspect-[4/3]';
+
+          return (
+            <motion.button
+              key={item.id}
+              type="button"
+              onClick={() => setLightboxIndex(idx)}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              whileHover={{ y: -4 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className={`group relative w-[78%] shrink-0 snap-start overflow-hidden rounded-xl bg-[#1A382A] text-left sm:w-[48%] lg:w-[32%] xl:w-[27%] ${aspectClass}`}
+            >
+              <ResilientImage
+                src={item.image}
+                alt={item.alt}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div
+                className="absolute inset-0 bg-gradient-to-t from-[#12261C]/80 via-transparent to-transparent opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+                aria-hidden="true"
+              />
+              <div className="absolute inset-x-0 bottom-0 p-4 text-[#FFFDF5] sm:p-5">
+                <p className="text-[10px] font-medium tracking-[0.18em] uppercase text-[#C8E6C9]/95">
+                  {t(item.categories[0])}
+                </p>
+                <h3 className="font-display mt-0.5 line-clamp-1 text-lg font-semibold leading-snug sm:text-xl">
+                  {t(item.title)}
+                </h3>
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</div>
+  </div>
+</section>
 
       {/* Section 7: Featured Grand Wedding Experience Banner */}
       <section
@@ -410,7 +473,7 @@ export function HomePage({
      
 
       {/* Section 10: Availability & Booking CTA */}
-      <section className="relative isolate bg-[#244C3A] py-20 text-[#FFFDF5] lg:py-24">
+      {/* <section className="relative isolate bg-[#244C3A] py-20 text-[#FFFDF5] lg:py-24">
         <WeddingSceneOverlay scene="contact" />
         <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
@@ -517,7 +580,7 @@ export function HomePage({
             </motion.form>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Section 11: Tamil End Card */}
       <TamilEndCard onCheckAvailability={() => onStartBooking()} />

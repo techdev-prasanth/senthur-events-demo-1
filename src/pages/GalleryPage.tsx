@@ -35,16 +35,19 @@ export function GalleryPage({ onPlanEvent }: GalleryPageProps) {
           <h1 className="font-display mt-4 max-w-3xl text-[clamp(2.5rem,5vw,4.4rem)] font-semibold leading-[1.06] text-[#244C3A]">
             {t('Every Celebration Tells a Story.')}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-[1.7] text-[#49382C]/85">
-            {t('Explore wedding decorations, traditional celebrations, and event setups by Senthur Events. Click any image to view it full screen.')}
-          </p>
+        <p className="mt-5 max-w-2xl text-base leading-[1.7] text-[#49382C]/85">
+  {t('Explore wedding decorations, traditional celebrations, and event setups by Senthur Events.')}{' '}
+  <strong className="font-bold">
+    {t('Click any image to view it full screen.')}
+  </strong>
+</p>
 
-          <div className="mt-6 inline-flex items-start gap-2.5 rounded-md border border-[#244C3A]/15 bg-[#FFFDF5]/85 px-4 py-3 text-xs leading-relaxed text-[#49382C]">
+          {/* <div className="mt-6 inline-flex items-start gap-2.5 rounded-md border border-[#244C3A]/15 bg-[#FFFDF5]/85 px-4 py-3 text-xs leading-relaxed text-[#49382C]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#6F9674]" />
             <span>
               {t('Browse selected Senthur Events project photographs from weddings, traditional functions, concerts, and corporate events. Click any image to view it full screen.')}
             </span>
-          </div>
+          </div> */}
         </div>
       </section>
 
