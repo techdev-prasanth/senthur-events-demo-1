@@ -4,7 +4,7 @@ export const BUSINESS = {
   name: 'Senthur Events',
   category: 'Wedding Services & Event Management',
   tagline: 'Function Ungaluthu, Tension Engalathu!',
-  tamilTagline: 'Function உங்களோடது, Tension எங்களோடது!',
+  tamilTagline: 'Function உங்களது, Tension எங்களது!',
   tamilSubtitle: 'உங்கள் திருமணத்தையும் கொண்டாட்டத்தையும் அழகாகத் திட்டமிடுவோம்.',
   phoneDisplay: '+91 95785 47696',
   phoneRaw: '+919578547696',

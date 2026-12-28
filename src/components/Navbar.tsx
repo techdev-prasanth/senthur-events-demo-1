@@ -202,13 +202,13 @@ export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
                     </button>
                   );
                 })}
-                <button
+                {/* <button
                   type="button"
                   onClick={() => handleLinkClick('admin')}
                   className="mt-2 flex min-h-12 items-center rounded-md px-3 text-left text-sm font-medium text-[#6F9674] hover:bg-[#EDF5EE]/60"
                 >
                   {t('Staff Portal')}
-                </button>
+                </button> */}
               </div>
 
               <div className="mt-auto space-y-3 border-t border-[#244C3A]/10 pt-5">
