@@ -19,7 +19,7 @@
       .join(', ');
   }
 
-  const HERO_BACKGROUND_URL = 'https://ik.imagekit.io/vpurusibct/heropage-picture.png';
+  const HERO_BACKGROUND_URL = 'https://ik.imagekit.io/vpurusibct/mandapam_decoration?updatedAt=1798299500093';
 
   /**
    * Builds an ImageKit video URL capped to 720p (default, fastest) or 1080p width.

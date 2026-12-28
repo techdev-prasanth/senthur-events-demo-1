@@ -206,14 +206,14 @@ export function HeroSection({
             </span>
             <span aria-hidden="true" className="hidden text-[#C5A46D] sm:inline">·</span>
             <span className="text-xs tracking-wide text-[#C8E6C9]">{BUSINESS.cityShort}</span>
-            <button
-              type="button"
-              onClick={onReplayIntro}
-              className="ml-auto inline-flex items-center gap-1.5 text-xs text-[#E8DDC8]/80 transition-colors hover:text-[#FFFDF5]"
-            >
-              <Play className="h-3 w-3" />
-              {t('Replay Intro')}
-            </button>
+<button
+  type="button"
+  onClick={onReplayIntro}
+  className="ml-auto inline-flex items-center gap-2 text-sm font-bold text-[#FFFDF5] transition-all duration-300 hover:text-[#C5A46D]"
+>
+  <Play className="h-4 w-4 text-[#C5A46D]" />
+  {t('Replay Intro')}
+</button>
           </motion.div>
         </div>
       </motion.div>
