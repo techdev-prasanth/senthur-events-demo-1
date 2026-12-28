@@ -9,7 +9,7 @@ export const BUSINESS = {
   phoneDisplay: '+91 95785 47696',
   phoneRaw: '+919578547696',
   telHref: 'tel:+919578547696',
-  whatsappHref: 'https://wa.me/918610660809',
+  whatsappHref: 'https://wa.me/919578547696',
   email: 'senthureventofficial@gamil.com',
   mailtoHref: 'mailto:senthureventofficial@gamil.com',
   address:

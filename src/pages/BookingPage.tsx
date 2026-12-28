@@ -650,7 +650,7 @@ export function BookingPage({
                 Date is Unavailable. Please contact us at{' '}
                 <a
                   className="font-semibold underline"
-                  href="tel:+918610660809"
+                  href="tel:+919578547696"
                 >
                   +91 9578547696
                 </a>{' '}
@@ -1393,7 +1393,7 @@ export function BookingPage({
                         Date is Unavailable. Please contact us at{' '}
                         <a
                           className="font-semibold underline"
-                          href="tel:+918610660809"
+                          href="tel:+919578547696"
                         >
                           +91 9578547696
                         </a>{' '}
