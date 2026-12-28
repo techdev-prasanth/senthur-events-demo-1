@@ -19,9 +19,8 @@ export const BUSINESS = {
   instagramHandle: '@senthurevents',
   instagramReferencePost: 'https://www.instagram.com/p/DgVHs2OE_cG/',
   googleMapsUrl:
-    'https://www.google.com/maps/place/Senthur+Events/@11.3603137,77.721249,1027m/data=!3m1!1e3!4m6!3m5!1s0x3a52e7bb1baceed7:0x10909858be45c220!8m2!3d11.3603137!4d77.7238239',
-  googleMapsEmbedUrl:
-    'https://maps.google.com/maps?q=11.3603137,77.7238239&z=16&output=embed',
+    'https://maps.app.goo.gl/8g1gXvLSxeruWP7H8',
+  googleMapsEmbedUrl:'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4456.631486477542!2d77.72124897555337!3d11.360318948151228!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52e7bb1baceed7%3A0x10909858be45c220!2sSenthur%20Events!5e1!3m2!1sen!2sus!4v1798436979883!5m2!1sen!2sus',
   // Leave empty until a real Facebook URL is supplied by the business.
   facebookUrl: '',
 } as const;

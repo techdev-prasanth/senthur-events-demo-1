@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   ExternalLink,
@@ -8,9 +8,14 @@ import {
   MessageCircle,
   Phone,
   Send,
+  Star,
 } from 'lucide-react';
 import { BUSINESS, EVENT_TYPES, buildWhatsAppLink } from '../data/business';
-import { submitContactInquiry } from '../services/api';
+import {
+  fetchGoogleReviews,
+  submitContactInquiry,
+  type GoogleReviewsResponse,
+} from '../services/api';
 import { TamilEndCard } from '../components/TamilEndCard';
 import { WeddingSceneOverlay } from '../components/WeddingSceneOverlay';
 import { useLanguage } from '../i18n';
@@ -18,6 +23,9 @@ import { useLanguage } from '../i18n';
 interface ContactPageProps {
   onCheckAvailability: () => void;
 }
+
+const GOOGLE_MAPS_REVIEWS_URL =
+  'https://www.google.com/maps/place/Senthur+Events/@11.3603189,77.721249,1023m/data=!3m1!1e3!4m16!1m9!3m8!1s0x3a52e7bb1baceed7:0x10909858be45c220!2sSenthur+Events!8m2!3d11.3603137!4d77.7238239!9m1!1b1!16s%2Fg%2F11mypn9s4g!3m5!1s0x3a52e7bb1baceed7:0x10909858be45c220!8m2!3d11.3603137!4d77.7238239!16s%2Fg%2F11mypn9s4g?hl=en-US';
 
 export function ContactPage({ onCheckAvailability }: ContactPageProps) {
   const { language, t } = useLanguage();
@@ -33,55 +41,144 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [successRef, setSuccessRef] = useState('');
+  const [whatsappShareUrl, setWhatsappShareUrl] = useState('');
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setSuccessRef('');
+  const [reviewsData, setReviewsData] = useState<GoogleReviewsResponse | null>(null);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
 
-    if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
-      return;
-    }
-    const phoneDigits = phone.replace(/\D/g, '');
-    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-      setError('Please enter a valid phone number.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-    if (message.trim().length < 5) {
-      setError('Please share a brief message about your event.');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const res = await submitContactInquiry({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
-        eventType,
-        eventDate,
-        venue: venue.trim(),
-        message: message.trim(),
-        website,
+  useEffect(() => {
+    let active = true;
+    fetchGoogleReviews()
+      .then((data) => {
+        if (active) setReviewsData(data);
+      })
+      .catch(() => {
+        // Fail silently and keep the direct Google Maps link visible
+      })
+      .finally(() => {
+        if (active) setReviewsLoading(false);
       });
-      setSuccessRef(res.referenceCode);
-      setFullName('');
-      setPhone('');
-      setEmail('');
-      setEventDate('');
-      setVenue('');
-      setMessage('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to send enquiry. Please try again.');
-    } finally {
-      setSubmitting(false);
-    }
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const buildEnquiryWhatsAppText = (payload: {
+    referenceCode?: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    eventType: string;
+    eventDate: string;
+    venue: string;
+    message: string;
+  }) => {
+    const lines = [
+      language === 'ta'
+        ? 'வணக்கம் செந்தூர் ஈவென்ட்ஸ், புதிய விசாரணை:'
+        : 'Vanakkam Senthur Events, new event enquiry:',
+      `Name: ${payload.fullName}`,
+      `Phone: ${payload.phone}`,
+      `Email: ${payload.email}`,
+      `Event Type: ${payload.eventType}`,
+      payload.eventDate ? `Date: ${payload.eventDate}` : '',
+      payload.venue ? `Venue: ${payload.venue}` : '',
+      `Message: ${payload.message}`,
+    ].filter(Boolean);
+
+    return lines.join('\n');
   };
+
+  
+const handleSubmit = async (e: FormEvent) => {
+  e.preventDefault();
+  setError('');
+  setSuccessRef('');
+  setWhatsappShareUrl('');
+
+  if (fullName.trim().length < 2) {
+    setError('Please enter your full name.');
+    return;
+  }
+
+  const phoneDigits = phone.replace(/\D/g, '');
+
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    setError('Please enter a valid phone number.');
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    setError('Please enter a valid email address.');
+    return;
+  }
+
+  if (message.trim().length < 5) {
+    setError('Please share a brief message about your event.');
+    return;
+  }
+
+  const trimmedPayload = {
+    fullName: fullName.trim(),
+    phone: phone.trim(),
+    email: email.trim(),
+    eventType,
+    eventDate,
+    venue: venue.trim(),
+    message: message.trim(),
+    website,
+  };
+
+  // Open the tab immediately during the user's click.
+  // This avoids popup blockers after the API request.
+  const whatsappWindow = window.open('about:blank', '_blank');
+
+  if (whatsappWindow) {
+    whatsappWindow.opener = null;
+  }
+
+  setSubmitting(true);
+
+  try {
+    const res = await submitContactInquiry(trimmedPayload);
+
+    const waText = buildEnquiryWhatsAppText({
+      referenceCode: res.referenceCode,
+      ...trimmedPayload,
+    });
+
+    const waUrl = buildWhatsAppLink(waText);
+
+    setSuccessRef(res.referenceCode);
+    setWhatsappShareUrl(waUrl);
+
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.location.href = waUrl;
+    } else {
+      // Fallback if the browser blocks the new tab.
+      window.location.href = waUrl;
+    }
+
+    setFullName('');
+    setPhone('');
+    setEmail('');
+    setEventDate('');
+    setVenue('');
+    setMessage('');
+  } catch (err) {
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.close();
+    }
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : 'Unable to send enquiry. Please try again.'
+    );
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   return (
     <main className="pt-20">
@@ -235,13 +332,29 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
                       </strong>
                       . {t('Our team will reach out to discuss your celebration.')}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => setSuccessRef('')}
-                      className="mt-4 text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4"
-                    >
-                      {t('Send another enquiry')}
-                    </button>
+                    <div className="mt-4 flex flex-wrap items-center gap-4">
+                      {whatsappShareUrl ? (
+                        <a
+                          href={whatsappShareUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-md bg-[#244C3A] px-4 py-2 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          {t('Share on WhatsApp')}
+                        </a>
+                      ) : null}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSuccessRef('');
+                          setWhatsappShareUrl('');
+                        }}
+                        className="text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4"
+                      >
+                        {t('Send another enquiry')}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -404,6 +517,121 @@ export function ContactPage({ onCheckAvailability }: ContactPageProps) {
               </form>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* Live Google Reviews */}
+      <section className="bg-[#FFFDF5] py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-medium tracking-[0.2em] uppercase text-[#6F9674]">
+                {t('Google Reviews')}
+              </p>
+              <h2 className="font-display mt-2 text-3xl font-semibold text-[#244C3A]">
+                {t('What Families Say About Us')}
+              </h2>
+              {reviewsData && reviewsData.rating > 0 ? (
+                <div className="mt-3 flex items-center gap-2 text-sm text-[#49382C]">
+                  <span className="font-semibold text-[#244C3A] tabular-nums">
+                    {reviewsData.rating.toFixed(1)}
+                  </span>
+                  <div className="flex items-center gap-0.5 text-[#C5A46D]" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${
+                          i < Math.round(reviewsData.rating) ? 'fill-[#C5A46D]' : ''
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-[#49382C]/75">
+                    ({reviewsData.userRatingCount} {t('reviews on Google')})
+                  </span>
+                </div>
+              ) : null}
+            </div>
+
+            <a
+              href={GOOGLE_MAPS_REVIEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4"
+            >
+              {t('See all reviews on Google')}
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
+
+          {reviewsLoading ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="h-44 animate-pulse rounded-lg border border-[#244C3A]/10 bg-[#EDF5EE]/45 p-6"
+                />
+              ))}
+            </div>
+          ) : reviewsData && reviewsData.reviews.length > 0 ? (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {reviewsData.reviews.slice(0, 6).map((review, index) => (
+                <article
+                  key={`${review.authorName}-${index}`}
+                  className="flex flex-col justify-between rounded-lg border border-[#244C3A]/10 bg-[#EDF5EE]/45 p-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className="flex items-center gap-0.5 text-[#C5A46D]"
+                        aria-label={`${review.rating} out of 5 stars`}
+                      >
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`h-4 w-4 ${
+                              i < review.rating ? 'fill-[#C5A46D]' : 'text-[#244C3A]/20'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-xs text-[#49382C]/65">
+                        {review.relativeTime}
+                      </span>
+                    </div>
+                    <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-[#49382C]/90">
+                      {review.text}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center gap-3 border-t border-[#244C3A]/10 pt-4">
+                    {review.authorPhotoUrl ? (
+                      <img
+                        src={review.authorPhotoUrl}
+                        alt={review.authorName}
+                        className="h-8 w-8 rounded-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#244C3A] text-xs font-semibold text-[#FFFDF5]">
+                        {review.authorName.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[#244C3A]">
+                        {review.authorName}
+                      </p>
+                      <p className="text-xs text-[#6F9674]">{t('Google Review')}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-lg border border-[#244C3A]/10 bg-[#EDF5EE]/45 p-6 text-sm text-[#49382C]/85">
+              {t('Live reviews are temporarily unavailable. You can view our latest ratings directly on Google Maps.')}
+            </div>
+          )}
         </div>
       </section>
 

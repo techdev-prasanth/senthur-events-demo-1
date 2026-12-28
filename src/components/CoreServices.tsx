@@ -23,14 +23,13 @@ export function CoreServices({
       <WeddingSceneOverlay scene="services" />
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="What We Do"
-          title="From Wedding Plans to Grand Celebrations."
-          // description="Three core offerings crafted with authentic Tamil tradition, fresh natural greenery, and dependable coordination."
+          eyebrow="Our Services"
+          title="Celebrations for Every Occasion."
         />
 
-        {/* Asymmetric editorial grid giving Wedding Management strongest visual priority */}
+        {/* Asymmetric editorial grid for the main service categories */}
         <div className="mt-12 grid gap-6 lg:grid-cols-12 lg:items-stretch">
-          {/* Primary Focus: 1. Wedding Management */}
+          {/* Weddings and family celebrations */}
           <motion.article
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -40,21 +39,21 @@ export function CoreServices({
           >
             <div className="relative aspect-[16/10] w-full overflow-hidden lg:aspect-auto lg:min-h-[380px] lg:flex-1">
               <ResilientImage
-                src={MEDIA_ASSETS.mandapStage}
-                alt="Grand traditional Tamil wedding mandapam stage decorated with carved teak pillars, jasmine garlands, banana leaves, and glowing brass lamps"
+                src={MEDIA_ASSETS.galleryWeddingMandapam3}
+                alt="Wedding mandapam decoration by Senthur Events"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
             </div>
             <div className="flex flex-col justify-between gap-4 p-7 sm:p-8">
               <div>
                 <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#6F9674]">
-                  01 · Primary Specialisation
+                  {t('01 · Weddings & Family Celebrations')}
                 </p>
                 <h3 className="font-display mt-2 text-3xl font-semibold text-[#244C3A] sm:text-4xl">
-                  {t('Wedding Management')}
+                  {t('Weddings & Family Celebrations')}
                 </h3>
                 <p className="mt-3 max-w-xl text-[15px] leading-[1.7] text-[#49382C]/85">
-                  {t('Wedding management with reception arrangements, wedding decoration, wedding stage and mandap decoration, wedding entrance decoration, venue preparation, and calm on-day coordination.')}
+                  {t('Engagement, reception, manavarai decoration, destination weddings, and birthday parties—each planned around your celebration.')}
                 </p>
               </div>
               <div className="pt-2">
@@ -63,7 +62,7 @@ export function CoreServices({
                   onClick={() => onSelectService('Wedding')}
                   className="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#244C3A] px-5 py-2.5 text-sm font-medium text-[#FFFDF5] transition-colors hover:bg-[#1A382A]"
                 >
-                  {t('Plan Your Wedding')}
+                  {t('Enquire About Wedding Events')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -72,7 +71,7 @@ export function CoreServices({
 
           {/* Secondary Stack */}
           <div className="flex flex-col gap-6 lg:col-span-5">
-            {/* 2. Shop Opening & Grand Launches */}
+            {/* School, college, and birthday celebrations */}
             <motion.article
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -82,35 +81,35 @@ export function CoreServices({
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 <ResilientImage
-                  src={MEDIA_ASSETS.shopOpening}
-                  alt="Shop opening and showroom launch entrance decorated with mango-leaf thoranam, woven greens, jasmine garlands, and brass lamp"
+                  src={MEDIA_ASSETS.galleryConcert1}
+                  alt="School and college event setup"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
               </div>
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                   <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#6F9674]">
-                    {t('02 · Commercial Launches')}
+                    {t('02 · School & College Events')}
                   </p>
                   <h3 className="font-display mt-1.5 text-2xl font-semibold text-[#244C3A]">
-                    {t('Shop Opening & Grand Launches')}
+                    {t('Birthday Parties & Campus Events')}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#49382C]/85">
-                    {t('Professional store opening decoration, showroom launches, inauguration arrangements, ribbon-cutting setups, and grand opening experiences.')}
+                    {t('Creative arrangements for birthday parties, school and college functions, cultural programs, and campus events.')}
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onSelectService('Shop Opening')}
+                  onClick={() => onSelectService('Other Event')}
                   className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
-                  {t('Plan Your Launch')}
+                  {t('Enquire About Events')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             </motion.article>
 
-            {/* 3. Event Decoration */}
+            {/* Corporate and custom-themed events */}
             <motion.article
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -120,21 +119,21 @@ export function CoreServices({
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 <ResilientImage
-                  src={MEDIA_ASSETS.receptionGarden}
-                  alt="Evening courtyard wedding reception decoration with lush banana-leaf backdrop, ivory drapes, jasmine strings, and warm lighting"
+                  src={MEDIA_ASSETS.galleryCorporate1}
+                  alt="Corporate event setup"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                 />
               </div>
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
                   <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#6F9674]">
-                    {t('03 · Venue Styling')}
+                    {t('03 · Corporate & Custom Events')}
                   </p>
                   <h3 className="font-display mt-1.5 text-2xl font-semibold text-[#244C3A]">
-                    {t('Event Decoration')}
+                    {t('Corporate & Custom Events')}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#49382C]/85">
-                    {t('School and college events, Pongal celebrations, shop grand openings, corporate events, and outdoor functions, alongside wedding and reception styling.')}
+                    {t('Corporate events and other custom-themed celebrations, planned around your audience, venue, and ideas.')}
                   </p>
                 </div>
                 <button
@@ -142,7 +141,7 @@ export function CoreServices({
                   onClick={onExploreDecoration}
                   className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-[#244C3A] underline decoration-[#C5A46D] underline-offset-4 transition-colors hover:text-[#1A382A]"
                 >
-                  {t('Explore Decoration')}
+                  {t('View Event Gallery')}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
