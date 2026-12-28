@@ -75,8 +75,9 @@
     serviceTraditionalSetup: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_04.jpg', 800),
     serviceVenueStyling: ikImage('https://ik.imagekit.io/vpurusibct/2026-11-26_13-53-48_DgNQhUOE4u0/instabulkdownloader.com_2026-11-26_13-53-48_DgNQhUOE4u0_03.jpg', 800),
     galleryShopOpening : ikImage('https://ik.imagekit.io/vpurusibct/store_opening_decoration?updatedAt=1798299470262', 1200),
-    galleryWeddingDecorationSetup : ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_03.jpg?updatedAt=1797679919452',1200)
-
+    galleryWeddingDecorationSetup : ikImage('https://ik.imagekit.io/vpurusibct/2026-11-29_15-10-39_DgVHs2OE_cG/instabulkdownloader.com_2026-11-29_15-10-39_DgVHs2OE_cG_03.jpg?updatedAt=1797679919452',1200),
+    galleryConcert2 : ikImage('https://ik.imagekit.io/vpurusibct/senthur_event_asst_3/senthur_conecrt/WhatsApp%20Image%202026-12-27%20at%2012.20.47%20PM%20(3).jpeg?updatedAt=1798354396726', 1200),
+    galleryConcert3 : ikImage('https://ik.imagekit.io/vpurusibct/senthur_event_asst_3/senthur_conecrt/WhatsApp%20Image%202026-12-27%20at%2012.20.47%20PM%20(2).jpeg?updatedAt=1798354396730', 1200),
   } as const;
 
   export interface GalleryItem {
@@ -176,6 +177,26 @@
       title: 'Concert Event Setup',
       subtitle: 'A lively event setting prepared for a memorable live performance.',
       image: MEDIA_ASSETS.galleryConcert1,
+      categories: ['Outdoor Events', 'Other Event Decoration'],
+      aspect: 'standard',
+      isIllustrative: false,
+      alt: 'Concert event setup arranged by Senthur Events',
+    },
+    {
+      id: 'concert-event-2',
+      title: 'Concert Event Setup',
+      subtitle: 'A lively event setting prepared for a memorable live performance.',
+      image: MEDIA_ASSETS.galleryConcert2,
+      categories: ['Outdoor Events', 'Other Event Decoration'],
+      aspect: 'standard',
+      isIllustrative: false,
+      alt: 'Concert event setup arranged by Senthur Events',
+    },
+    {
+      id: 'concert-event-3',
+      title: 'Concert Event Setup',
+      subtitle: 'A lively event setting prepared for a memorable live performance.',
+      image: MEDIA_ASSETS.galleryConcert3,
       categories: ['Outdoor Events', 'Other Event Decoration'],
       aspect: 'standard',
       isIllustrative: false,

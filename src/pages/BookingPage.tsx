@@ -670,7 +670,7 @@ export function BookingPage({
             ) : null}
 
             {/* Selected Date Slot Detail */}
-
+{/* 
             <div className="rounded-lg border border-[#244C3A]/12 bg-[#EDF5EE]/55 p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -761,11 +761,11 @@ export function BookingPage({
                   </p>
                 )}
               </div>
-            </div>
+            </div> */}
 
             {/* Track Existing Booking Status */}
 
-            <div className="rounded-lg border border-[#244C3A]/12 bg-[#FFFDF5] p-5 sm:p-6">
+            {/* <div className="rounded-lg border border-[#244C3A]/12 bg-[#FFFDF5] p-5 sm:p-6">
               <h3 className="font-display text-2xl font-semibold text-[#244C3A]">
                 {t('Check Existing Request Status')}
               </h3>
@@ -831,7 +831,7 @@ export function BookingPage({
                   </p>
                 </div>
               ) : null}
-            </div>
+            </div> */}
           </div>
 
           {/* Right: Booking Request Form */}
@@ -1086,7 +1086,7 @@ export function BookingPage({
 
                 {/* Existing Venue and Guest Count */}
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                {/* <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="book-venue"
@@ -1126,7 +1126,7 @@ export function BookingPage({
                       className="min-h-11 w-full rounded-md border border-[#244C3A]/20 bg-[#FFFDF5] px-3.5 text-sm tabular-nums text-[#244C3A]"
                     />
                   </div>
-                </div>
+                </div> */}
 
                 {/* Mandapam and Decoration Details */}
 
@@ -1367,7 +1367,7 @@ export function BookingPage({
 
                 {/* Selected Slot */}
 
-                <div className="rounded-md bg-[#FFFDF5] px-4 py-3 text-xs text-[#49382C]">
+                {/* <div className="rounded-md bg-[#FFFDF5] px-4 py-3 text-xs text-[#49382C]">
                   <strong>{t('Selected slot:')}</strong>{' '}
 
                   {timeSlot
@@ -1379,7 +1379,7 @@ export function BookingPage({
                         )
                       } · ${formatReadableDate(selectedDate, language)}`
                     : t('Please select an available time slot on the left.')}
-                </div>
+                </div> */}
 
                 {/* Validation Error */}
 

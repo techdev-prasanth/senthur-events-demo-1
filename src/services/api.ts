@@ -245,3 +245,49 @@ export async function updateAdminInquiryStatus(
   });
   await parseJson(res);
 }
+
+
+
+export interface GoogleReview {
+  authorName: string;
+  authorPhotoUrl?: string;
+  rating: number;
+  text: string;
+  relativeTime: string;
+}
+
+export interface GoogleReviewsResponse {
+  rating: number;
+  userRatingCount: number;
+  reviews: GoogleReview[];
+}
+
+// Example inside src/services/api.ts
+export async function fetchGoogleReviews(): Promise<GoogleReviewsResponse> {
+  return {
+    rating: 5.0,
+    userRatingCount: 14,
+    reviews: [
+      {
+        authorName: 'kalish vignesh',
+        rating: 5,
+        text: 'I have booked my company events with Senthur events.They have completed the event with absolute perfection and timely handover.I strongly recommend Mr.Boopathy senthur events for all your events.Thanks for your wonderful support.',
+        relativeTime: 'a months ago',
+      },
+        {
+        authorName: 'Pavithra Prasath',
+        rating: 5,
+        text: 'Incredible Work! They did a phenomenal job with the wedding decor and birthday setup! Super professional, creative, and pay great attention to detail. Thank you for making our celebrations so memorable!.',
+        relativeTime: 'a months ago',
+      },
+        {
+        authorName: 'S Sriman Narayanan',
+        rating: 5,
+        text: 'We had a wonderful experience with Senthur Events! They did an excellent job organizing the marriage event in a very professional and well-organized manner. Everything was handled perfectly, making the occasion memorable and special for everyone.Keep up the great work! Wishing Senthur Events many more successful events ahead! 🎉💐',
+        relativeTime: 'a months ago',
+      },
+    ],
+  };
+}
+
+
