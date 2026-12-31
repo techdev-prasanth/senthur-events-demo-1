@@ -71,6 +71,51 @@ export interface CreateBookingPayload {
   website?: string;
 }
 
+export interface CreateLeadPayload {
+  customerId: null;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  formType: 'booking_request';
+  decisionStatus: 'pending';
+  title: string;
+  eventType: string;
+  selectedServices: string[];
+  source: 'Website';
+  status: 'new';
+  score: number;
+  expectedValue: number;
+  eventDate: string;
+  guestCount: number;
+  venuePreference: string;
+  siteVisitDate: '';
+  nextFollowUpDate: '';
+  assignedTo: '';
+  requirements: string;
+  qualificationNotes: string;
+}
+
+const LEADS_API_URL =
+  import.meta.env.VITE_LEADS_API_URL?.trim() || '/api/leads';
+
+export async function submitLeadRequest(
+  payload: CreateLeadPayload
+): Promise<unknown> {
+  if (!LEADS_API_URL) {
+    throw new Error('Lead API URL is not configured.');
+  }
+
+  const res = await fetch(LEADS_API_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return parseJson(res);
+}
+
 export async function submitBookingRequest(payload: CreateBookingPayload): Promise<{
   message: string;
   booking: {

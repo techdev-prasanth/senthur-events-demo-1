@@ -735,6 +735,27 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 
+app.post('/api/leads', async (req, res) => {
+  const leadsApiUrl =
+    process.env.LEADS_API_URL?.trim() || 'http://localhost:3001/api/leads';
+
+  try {
+    const upstream = await fetch(leadsApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req.body),
+    });
+    const body = await upstream.text();
+
+    res.status(upstream.status);
+    res.type(upstream.headers.get('content-type') || 'application/json');
+    res.send(body);
+  } catch (err) {
+    console.error('Unable to forward lead request:', err);
+    res.status(502).json({ error: 'Unable to submit lead request.' });
+  }
+});
+
 function requireAdmin(
   req: express.Request,
   res: express.Response,

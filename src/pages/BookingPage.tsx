@@ -14,6 +14,7 @@ import {
   fetchMonthAvailability,
   lookupBookingStatus,
   submitBookingRequest,
+  submitLeadRequest,
 } from '../services/api';
 import type {
   DayAvailabilityDetail,
@@ -460,7 +461,17 @@ export function BookingPage({
       return;
     }
 
-    if (venue.trim().length < 2 || venue.trim().length > 200) {
+    const venueDetails = [
+      mandapamName.trim(),
+      mandapamLocation.trim(),
+      area.trim(),
+    ].filter(Boolean).join(', ');
+
+    if (
+      mandapamName.trim().length < 2 ||
+      mandapamLocation.trim().length < 2 ||
+      venueDetails.length > 500
+    ) {
       setSubmitError('Please enter the venue or event location.');
       return;
     }
@@ -491,20 +502,52 @@ export function BookingPage({
     setSubmitting(true);
 
     try {
-      const res = await submitBookingRequest({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim(),
-        eventType,
-        eventDate: selectedDate,
-        timeSlot,
-        alternativeDate,
-        venue: venue.trim(),
-        guestCount: guestsNum,
-        decorationRequirements: decorationRequirements.trim(),
-        message: message.trim(),
-        website,
-      });
+      const leadRequirements = [
+        ...requirements,
+        decorationRequirements.trim(),
+      ].filter(Boolean).join('\n');
+
+      const [leadResult, res] = await Promise.all([
+        submitLeadRequest({
+          customerId: null,
+          contactName: fullName.trim(),
+          contactPhone: phone.trim(),
+          contactEmail: email.trim(),
+          formType: 'booking_request',
+          decisionStatus: 'pending',
+          title: `${eventType} Booking Request - ${fullName.trim()}`,
+          eventType,
+          selectedServices: requirements,
+          source: 'Website',
+          status: 'new',
+          score: 50,
+          expectedValue: 0,
+          eventDate: selectedDate,
+          guestCount: guestsNum,
+          venuePreference: venueDetails,
+          siteVisitDate: '',
+          nextFollowUpDate: '',
+          assignedTo: '',
+          requirements: leadRequirements,
+          qualificationNotes: message.trim(),
+        }),
+        submitBookingRequest({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          eventType,
+          eventDate: selectedDate,
+          timeSlot,
+          alternativeDate,
+          venue: venueDetails,
+          guestCount: guestsNum,
+          decorationRequirements: decorationRequirements.trim(),
+          message: message.trim(),
+          website,
+        }),
+      ]);
+
+      void leadResult;
 
       setConfirmation({
         referenceCode: res.booking.referenceCode,
