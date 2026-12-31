@@ -1419,7 +1419,7 @@ export function BookingPage({
                 {/* Submit Booking and WhatsApp */}
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
+                  {/* <button
                     type="submit"
                     disabled={submitting || !timeSlot}
                     className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A] disabled:opacity-55 sm:flex-none"
@@ -1431,12 +1431,14 @@ export function BookingPage({
                         ? 'Submitting Request...'
                         : 'Submit Booking Request'
                     )}
-                  </button>
+                  </button> */}
 
                   <button
                     type="button"
                     onClick={handleSendBookingWhatsApp}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]/60"
+                    className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#244C3A] px-6 py-3 text-sm font-semibold text-[#FFFDF5] transition-colors hover:bg-[#1A382A] disabled:opacity-55 sm:flex-none"
+
+                    // className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#244C3A]/25 bg-[#FFFDF5] px-5 py-3 text-sm font-medium text-[#244C3A] transition-colors hover:bg-[#C8E6C9]/60"
                   >
                     <MessageCircle className="h-4 w-4" />
                     Send Details to WhatsApp

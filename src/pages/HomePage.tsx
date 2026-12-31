@@ -12,6 +12,7 @@ import { BUSINESS, buildWhatsAppLink } from '../data/business';
 import { GALLERY_ITEMS, MEDIA_ASSETS } from '../data/media';
 import type { EventType, PageRoute } from '../types';
 import { HeroSection } from '../components/HeroSection';
+import { FounderPage} from '../components/FounderPage';
 import { CoreServices } from '../components/CoreServices';
 import { ServiceCarousel } from '../components/ServiceCarousel';
 import { WeddingProcessTimeline } from '../components/WeddingProcessTimeline';
@@ -195,6 +196,7 @@ export function HomePage({
         onExploreWork={() => onNavigate('gallery')}
         onReplayIntro={onReplayIntro}
       />
+      <FounderPage />
 
       {/* Section 3: Three Core Services */}
       <CoreServices
