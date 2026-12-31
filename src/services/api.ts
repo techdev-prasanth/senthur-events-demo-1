@@ -93,6 +93,15 @@ export interface CreateLeadPayload {
   assignedTo: '';
   requirements: string;
   qualificationNotes: string;
+  alternativeDate: string;
+  area: string;
+  mandapamName: string;
+  mandapamLocation: string;
+  dimensionHeight: string;
+  dimensionWidth: string;
+  dimensionNotes: string;
+  decorationRequirements: string;
+  message: string;
 }
 
 const LEADS_API_URL =

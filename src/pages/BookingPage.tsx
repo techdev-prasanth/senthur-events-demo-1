@@ -507,8 +507,25 @@ export function BookingPage({
         decorationRequirements.trim(),
       ].filter(Boolean).join('\n');
 
-      const [leadResult, res] = await Promise.all([
-        submitLeadRequest({
+      // Save the booking first, so a rejected slot never creates a CRM enquiry.
+      const res = await submitBookingRequest({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        eventType,
+        eventDate: selectedDate,
+        timeSlot,
+        alternativeDate,
+        venue: venueDetails,
+        guestCount: guestsNum,
+        decorationRequirements: decorationRequirements.trim(),
+        message: message.trim(),
+        website,
+      });
+
+      // The booking is already saved, so a CRM problem must not show the customer an error.
+      try {
+        await submitLeadRequest({
           customerId: null,
           contactName: fullName.trim(),
           contactPhone: phone.trim(),
@@ -524,30 +541,29 @@ export function BookingPage({
           expectedValue: 0,
           eventDate: selectedDate,
           guestCount: guestsNum,
-          venuePreference: venueDetails,
+          venuePreference: venueDetails.slice(0, 200),
           siteVisitDate: '',
           nextFollowUpDate: '',
           assignedTo: '',
-          requirements: leadRequirements,
+          requirements: leadRequirements.slice(0, 1000),
           qualificationNotes: message.trim(),
-        }),
-        submitBookingRequest({
-          fullName: fullName.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-          eventType,
-          eventDate: selectedDate,
-          timeSlot,
           alternativeDate,
-          venue: venueDetails,
-          guestCount: guestsNum,
+          area: area.trim(),
+          mandapamName: mandapamName.trim(),
+          mandapamLocation: mandapamLocation.trim(),
+          dimensionHeight: mandapamHeight.trim(),
+          dimensionWidth: mandapamWidth.trim(),
+          dimensionNotes: mandapamSize.trim(),
           decorationRequirements: decorationRequirements.trim(),
-          message: message.trim(),
-          website,
-        }),
-      ]);
-
-      void leadResult;
+          message: [
+            `Reference: ${res.booking.referenceCode}`,
+            `Time slot: ${res.booking.timeSlotLabel}`,
+            message.trim(),
+          ].filter(Boolean).join('\n'),
+        });
+      } catch (leadError) {
+        console.error('Booking saved, but it could not be sent to the CRM:', leadError);
+      }
 
       setConfirmation({
         referenceCode: res.booking.referenceCode,
